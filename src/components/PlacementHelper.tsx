@@ -83,47 +83,10 @@ const PlacementHelper: React.FC = () => {
   // Waypoint editor state — loaded from rooms.ts on init
   const [waypoints, setWaypoints] = useState<EditableWaypoint[]>(() => waypointsOf(helperRoom(window.location.search)))
   const [selectedWp, setSelectedWp] = useState<string | null>(null)
-  const [draggingWp, setDraggingWp] = useState<string | null>(null)
   const wpNextId = useRef(1)
   const containerRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const nextId = useRef(1)
-
-  // Get the actual rendered image bounds (accounting for object-fit: contain)
-  const getImageRect = useCallback(() => {
-    const img = imgRef.current
-    const container = containerRef.current
-    if (!img || !container) return null
-
-    const containerRect = container.getBoundingClientRect()
-    const imgNatW = img.naturalWidth || 4800
-    const imgNatH = img.naturalHeight || 3584
-    const imgAspect = imgNatW / imgNatH
-    const containerAspect = containerRect.width / containerRect.height
-
-    let renderW: number, renderH: number, offsetX: number, offsetY: number
-
-    if (containerAspect > imgAspect) {
-      // Container wider than image — letterboxed left/right
-      renderH = containerRect.height
-      renderW = renderH * imgAspect
-      offsetX = (containerRect.width - renderW) / 2
-      offsetY = 0
-    } else {
-      // Container taller than image — letterboxed top/bottom
-      renderW = containerRect.width
-      renderH = renderW / imgAspect
-      offsetX = 0
-      offsetY = (containerRect.height - renderH) / 2
-    }
-
-    return {
-      left: containerRect.left + offsetX,
-      top: containerRect.top + offsetY,
-      width: renderW,
-      height: renderH,
-    }
-  }, [])
 
   // Push current state to history whenever placed changes
   const updatePlaced = useCallback((updater: (prev: PlacedItem[]) => PlacedItem[]) => {
@@ -712,7 +675,6 @@ const PlacementHelper: React.FC = () => {
                       e.stopPropagation()
                       if (e.shiftKey) {
                         // Shift+click = start dragging
-                        setDraggingWp(wp.id)
                         const onMove = (me: MouseEvent) => {
                           if (!containerRef.current) return
                           const rect = containerRef.current.getBoundingClientRect()
@@ -721,7 +683,6 @@ const PlacementHelper: React.FC = () => {
                           setWaypoints(prev => prev.map(w => w.id === wp.id ? { ...w, x, y } : w))
                         }
                         const onUp = () => {
-                          setDraggingWp(null)
                           window.removeEventListener('mousemove', onMove)
                           window.removeEventListener('mouseup', onUp)
                         }

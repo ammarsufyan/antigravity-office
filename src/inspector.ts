@@ -8,7 +8,7 @@
  */
 
 import type { Agent, NeedsYou, SessionInfo, SessionMain } from './types'
-import { formatElapsed, formatTokensShort, isMainAgent, needsYouLabel, shortModel } from './mainState'
+import { formatElapsed, formatTokensShort, isMainAgent, needsYouLabel, shortModel, shortSessionId } from './mainState'
 import { officeHttpBase } from './serverUrl'
 import { t } from './i18n'
 
@@ -296,5 +296,5 @@ export function cardSide(x: number | undefined): 'left' | 'right' {
 
 /** A session id as the card prints it */
 export function shortSession(id: string | undefined): string | null {
-  return id ? id.slice(0, 8) : null
+  return id ? shortSessionId(id) : null
 }

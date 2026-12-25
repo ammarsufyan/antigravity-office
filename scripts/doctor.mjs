@@ -16,7 +16,7 @@
  *   hook files   hooks/antigravity-relay.mjs exists
  */
 
-import { accessSync, constants, existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { accessSync, constants, existsSync, lstatSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -60,7 +60,7 @@ function readJson(path) {
   }
 }
 
-/** Split a command string into words, honouring quotes and POSIX escapes. */
+/** Split a command string into words, honouring quotes and POSIX escapes without corrupting Windows paths. */
 export function shellWords(command) {
   const words = []
   let cur = ''
@@ -70,12 +70,12 @@ export function shellWords(command) {
     const ch = command[i]
     if (quote) {
       if (ch === quote) quote = null
-      else if (ch === '\\' && quote === '"' && i + 1 < command.length) cur += command[++i]
+      else if (ch === '\\' && quote === '"' && i + 1 < command.length && (command[i + 1] === '"' || command[i + 1] === '\\')) cur += command[++i]
       else cur += ch
     } else if (ch === '"' || ch === "'") {
       quote = ch
       has = true
-    } else if (ch === '\\' && i + 1 < command.length) {
+    } else if (ch === '\\' && i + 1 < command.length && /[\s"'\\]/.test(command[i + 1])) {
       cur += command[++i]
       has = true
     } else if (/\s/.test(ch)) {
@@ -94,7 +94,10 @@ export function shellWords(command) {
 /** The path a hook command runs that ends in hooks/<name>, or null when not ours. */
 export function scriptPathIn(command, name = RELAY_NAME) {
   if (typeof command !== 'string' || !command.includes(name)) return null
-  return shellWords(command).find(w => basename(w) === name && basename(dirname(w)) === 'hooks') ?? null
+  return shellWords(command).find(w => {
+    const norm = w.replace(/\\/g, '/')
+    return basename(norm) === name && basename(dirname(norm)) === 'hooks'
+  }) ?? null
 }
 
 function expandHome(p, home) {
@@ -103,23 +106,31 @@ function expandHome(p, home) {
   return p.replace(/^\$\{?HOME\}?(?=\/|$)/, home)
 }
 
-function samePath(a, b) {
+function canonicalPath(p) {
   try {
-    return realpathSync(a) === realpathSync(b)
+    return typeof realpathSync.native === 'function' ? realpathSync.native(p) : realpathSync(p)
   } catch {
-    return resolve(a) === resolve(b)
+    return resolve(p)
   }
+}
+
+export function samePath(a, b) {
+  const ca = canonicalPath(a)
+  const cb = canonicalPath(b)
+  return process.platform === 'win32' ? ca.toLowerCase() === cb.toLowerCase() : ca === cb
 }
 
 /** First executable `name` on PATH, or null. */
 export function which(name, path = process.env.PATH ?? '') {
-  const exts = process.platform === 'win32' && !/\.[a-z0-9]+$/i.test(name) ? ['.exe', '.cmd', '.bat', ''] : ['']
+  const win = process.platform === 'win32'
+  const exts = win && !/\.[a-z0-9]+$/i.test(name) ? ['.exe', '.cmd', '.bat', ''] : ['']
+  const mode = win ? constants.F_OK : constants.X_OK
   for (const dir of path.split(delimiter)) {
     if (!dir) continue
     for (const ext of exts) {
       const candidate = join(dir, name + ext)
       try {
-        accessSync(candidate, constants.F_OK)
+        accessSync(candidate, mode)
         if (statSync(candidate).isFile()) return candidate
       } catch {}
     }
@@ -258,18 +269,22 @@ export async function checkServer({ port = DEFAULT_PORT, fetchImpl = globalThis.
 
 export function checkToken({ officeHome, serverUp }) {
   const file = join(officeHome, 'auth-token')
-  if (!existsSync(file)) {
-    return serverUp
-      ? result(FAIL, `token: ${file} is missing although the server is up — hooks cannot authenticate`, 'is the server running with another AGENT_OFFICE_HOME? set the same one for the hook, or restart it from here')
-      : result(WARN, `token: ${file} not written yet — the server writes it when it starts`)
-  }
-  if (process.platform === 'win32') return result(PASS, `token: ${file}`)
-  let mode
+  let st
   try {
-    mode = statSync(file).mode & 0o777
+    st = lstatSync(file)
   } catch (err) {
+    if (err?.code === 'ENOENT') {
+      return serverUp
+        ? result(FAIL, `token: ${file} is missing although the server is up — hooks cannot authenticate`, 'is the server running with another AGENT_OFFICE_HOME? set the same one for the hook, or restart it from here')
+        : result(WARN, `token: ${file} not written yet — the server writes it when it starts`)
+    }
     return result(FAIL, `token: ${file} cannot be read (${err instanceof Error ? err.message : err})`)
   }
+  if (st.isSymbolicLink()) {
+    return result(FAIL, `token: ${file} is a symlink — the server refuses symlinked token files`, 'remove the symlink and restart the server so it creates a real file')
+  }
+  if (process.platform === 'win32') return result(PASS, `token: ${file}`)
+  const mode = st.mode & 0o777
   if (mode & 0o077) {
     return result(FAIL, `token: ${file} is mode 0${mode.toString(8)} — anyone on this machine can post as an agent`, `chmod 600 "${file}" (the server also rewrites it 0600 when it starts)`)
   }
@@ -298,7 +313,8 @@ export async function runDoctor(opts = {}) {
   const env = opts.env ?? process.env
   const home = opts.home ?? env.HOME ?? env.USERPROFILE ?? homedir()
   const officeHome = opts.officeHome ?? env.AGENT_OFFICE_HOME ?? join(home, '.agent-office')
-  const port = Number(opts.port ?? env.AGENT_OFFICE_PORT) || DEFAULT_PORT
+  const rawPort = Number(opts.port ?? env.AGENT_OFFICE_PORT)
+  const port = Number.isInteger(rawPort) && rawPort >= 1 && rawPort <= 65535 ? rawPort : DEFAULT_PORT
   const root = opts.root ?? ROOT
   const hooksDir = opts.hooksDir ?? join(root, 'hooks')
   const commands = opts.commands ?? COMMANDS
@@ -357,7 +373,7 @@ export function formatReport({ results, ok, context }, { color = false } = {}) {
 
 function isMainModule() {
   try {
-    return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+    return !!process.argv[1] && samePath(process.argv[1], fileURLToPath(import.meta.url))
   } catch {
     return false
   }

@@ -54,9 +54,9 @@
         "readOnly": "Salt okunur sayfa: ofis token'ı yok, bu yüzden sunucu değişikliği reddeder. Bunları değiştirmek için npm run open bağlantısını aç.",
         "waiting": "Ofis sunucusu henüz yanıt vermedi.",
         "answer": "İzinleri burada yanıtla",
-        "answerTitle": "Claude beklerken izin pencereleri ofisteki bir karttan yanıtlanabilir",
+        "answerTitle": "Antigravity beklerken izin pencereleri ofisteki bir karttan yanıtlanabilir",
         "notify": "İzin beklerken bildir",
-        "notifyTitle": "Claude bir izin beklemeye başlayınca masaüstü bildirimi",
+        "notifyTitle": "Antigravity bir izin beklemeye başlayınca masaüstü bildirimi",
         "logging": "Prompt kaydı",
         "logOff": "Kapalı",
         "logSummary": "Özet",
@@ -66,7 +66,7 @@
         "hintFull": "2000 karaktere kadar prompt ve yanıtlar.",
         "rowsStay": "chat.db'deki mevcut satırlar",
         "ai": "AI sohbet izleyici",
-        "aiTitle": "Claude'un #office-general kanalını yanıtlamasını sağlayan sohbet izleyici",
+        "aiTitle": "Antigravity için #office-general kanalını yanıtlamayı sağlayan sohbet izleyici",
         "bossSprite": "Patron sprite'ı:",
         "bossSpriteIn": "anahtarı, dosya:",
         "bossSpriteWhen": "(sunucu başlarken okunur).",
@@ -102,35 +102,35 @@
         "model": "model {model}",
         "effort": " · efor {effort}",
         "over200k": " · 200k üstü",
-        "claudeCode": " · Claude Code {version}",
+        "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · oturum {id}",
-        "rateHead": "KULLANIM LİMİTLERİ (claude.ai aboneliği)",
+        "rateHead": "KULLANIM LİMİTLERİ (abonelik)",
         "rate5h": "5 saatlik pencere: %{percent} kullanıldı",
         "rate7d": "7 günlük pencere: %{percent} kullanıldı",
         "resets": " · sıfırlanma {time}",
         "spendLimit": "harcama limiti: %{percent} kullanıldı"
       },
-      "clutter": "🗂️ Claude'un masası dağılmaya başladı — {session} bağlamın %{percent} seviyesinde",
-      "clutterEstimated": "🗂️ Claude'un masası dağılmaya başladı — {session} bağlamın %{percent} seviyesinde (tahmini)",
+      "clutter": "🗂️ Antigravity masası dağılmaya başladı — {session} bağlamın %{percent} seviyesinde",
+      "clutterEstimated": "🗂️ Antigravity masası dağılmaya başladı — {session} bağlamın %{percent} seviyesinde (tahmini)",
       "unnamedModel": "adsız bir model",
       "window": {
         "oneM": "pencere {size} token: oturum, {model} modelinin [1m] sürümünü çalıştırıyor",
         "unknown": "pencere {size} token varsayıldı: {model} ofisin model tablosunda yok, bu yüzden değer yaklaşık",
         "overflow": "pencere {size} token varsayıldı: 200.000'den fazlası kullanımda, yani {model} 1M sürümüyle çalışıyor olmalı (yaklaşık)",
-        "table": "{model} için pencere {size} token (Claude Code'un model tablosu)"
+        "table": "{model} için pencere {size} token (model tablosu)"
       },
       "estimate": {
         "estSuffix": " · tah.",
         "compacted": "sıkıştırıldı: pencere az önce boşaltıldı; transkriptteki bir sonraki yanıt sayacı yeniden doldurur",
-        "fromTranscript": "oturum transkriptinden tahmin edildi (son yanıtın kullanımı), çünkü bu oturum için kayıtlı bir durum satırı yok",
+        "fromTranscript": "oturum transkriptinden tahmin edildi (son yanıtın kullanımı)",
         "needsBoth": "maaş ve elektrik için durum satırı gerekli: {command}"
       },
       "needs": {
-        "payrollHead": "MAAŞ için durum satırı gerekli — Claude Code maliyeti yalnızca statusLine komutuna bildirir",
-        "electricityHead": "ELEKTRİK için durum satırı gerekli — Claude Code dakikadaki token sayısını yalnızca statusLine komutuna bildirir",
-        "none_one": "bu oturum için kayıtlı durum satırı yok (plugin kurulumu ya da claude -p); BELLEK transkriptten tahmin ediliyor",
-        "none_other": "bu {count} oturum için kayıtlı durum satırı yok (plugin kurulumu ya da claude -p); BELLEK transkriptten tahmin ediliyor",
-        "register": "şununla kaydet: {command} (Claude-Office checkout'undan)"
+        "payrollHead": "MAAŞ için durum güncellemeleri gerekli — pasif hooklar maliyeti bildirmez",
+        "electricityHead": "ELEKTRİK için durum güncellemeleri gerekli — pasif hooklar dakikadaki token sayısını bildirmez",
+        "none_one": "BELLEK Antigravity oturum transkriptinden tahmin ediliyor",
+        "none_other": "BELLEK {count} Antigravity oturum transkriptinden tahmin ediliyor",
+        "register": "hookları şununla kur: {command} (Antigravity-Office checkout dizininden)"
       }
     },
     "rooms": {
@@ -243,8 +243,8 @@
         "start": "Checkout'tan başlat: {command}  (ya da {alt})",
         "hooksSeen_one": "Hook'lar: sunucu başladığından beri {count} olay, sonuncusu {ago}",
         "hooksSeen_other": "Hook'lar: sunucu başladığından beri {count} olay, sonuncusu {ago}",
-        "hooksWaiting": "Hook'lar: henüz bir şey yok — Claude Code bir araç çalıştırınca tetiklenirler",
-        "hooksMissing": "Hook'lar: {span} boyunca hiçbir şey yok. Claude Code araç çağırıyor ama hiçbir şey görünmüyorsa hook'lar kurulu değil: {command}",
+        "hooksWaiting": "Hook'lar: henüz bir şey yok — Antigravity bir araç çalıştırınca tetiklenirler",
+        "hooksMissing": "Hook'lar: {span} boyunca hiçbir şey yok. Antigravity araç çağırıyor ama hiçbir şey görünmüyorsa hook'lar kurulu değil: {command}",
         "counts": "Oturumlar: {sessions} · ajanlar: {agents} · istemciler: {clients}",
         "notHooked_one": "Bağlı değil: {names} — ne yaptığını görmek için {command} çalıştır",
         "notHooked_other": "Bağlı değil: {names} — ne yaptıklarını görmek için {command} çalıştır",
@@ -272,9 +272,9 @@
       "hoursMinutes": "{hours} sa {minutes} dk"
     },
     "sessions": {
-      "notHookedHint": "Bağlı değil — ne yaptığını görmek için `npm run install-hooks` (ya da /plugin install agent-office) çalıştır",
+      "notHookedHint": "Bağlı değil — ne yaptığını görmek için `npm run install-antigravity` çalıştır",
       "notHooked": "bağlı değil",
-      "ariaLabel": "Claude Code oturumları",
+      "ariaLabel": "Antigravity oturumları",
       "workers_one": "{count} çalışan",
       "workers_other": "{count} çalışan",
       "tip": {
@@ -283,8 +283,8 @@
         "cwd": "cwd: {cwd}",
         "model": "model: {model}",
         "started": "başlangıç: {source}",
-        "registry": "claude: {status} (kayıt)",
-        "claude": "claude: {state}",
+        "registry": "ajan: {status} (kayıt)",
+        "claude": "ajan: {state}",
         "pid": "pid {pid}",
         "workers": "çalışanlar: {count} ({working} çalışıyor)",
         "ended": "bitti",
@@ -473,11 +473,11 @@
       "on": "açık",
       "off": "kapalı",
       "answerHere": "Burada yanıtla: {state}",
-      "answerOnTitle": "İzin pencereleri ofisten yanıtlanabilir (Claude beklerken bir kart çıkar) — kapatmak için tıkla",
+      "answerOnTitle": "İzin pencereleri ofisten yanıtlanabilir (Antigravity beklerken bir kart çıkar) — kapatmak için tıkla",
       "answerOffTitle": "İzin pencereleri yalnızca terminalde yanıtlanır — ofisin yanıtlaması için tıkla",
       "notify": "Bildir: {state}",
-      "notifyOnTitle": "Claude bir izin beklemeye başlayınca masaüstü bildirimi (yalnızca proje ve araç) — kapatmak için tıkla",
-      "notifyOffTitle": "Claude izin beklerken masaüstü bildirimi yok — açmak için tıkla",
+      "notifyOnTitle": "Antigravity bir izin beklemeye başlayınca masaüstü bildirimi (yalnızca proje ve araç) — kapatmak için tıkla",
+      "notifyOffTitle": "Antigravity izin beklerken masaüstü bildirimi yok — açmak için tıkla",
       "removeReaction": "Kaldırmak için tıkla",
       "seen": "Görüldü",
       "seenAlt": "görüldü",
@@ -511,7 +511,7 @@
       },
       "offline": "Bağlı değil. Ofis durmuş olabilir ya da bu bağlantı değişti:",
       "offlineAfter": "güncel olanı yazdırır.",
-      "metersEmpty": "Henüz hiçbir oturum veri göndermedi. Claude Code çalışmaya başlayınca maaş, elektrik ve bellek burada görünür.",
+      "metersEmpty": "Henüz hiçbir oturum veri göndermedi. Antigravity çalışmaya başlayınca maaş, elektrik ve bellek burada görünür.",
       "tabsAria": "Ofis panelleri"
     },
     "viewer": {
@@ -570,7 +570,7 @@
       "ariaNamed": "{name} — inceleyici",
       "close": "Kapat",
       "closeTitle": "Kapat (Esc)",
-      "roleMain": "oturumun claude'u",
+      "roleMain": "oturum ajanı",
       "tookTitle": "ne kadar sürdü",
       "forTitle": "ne zamandır uğraşıyor",
       "took": "{elapsed} sürdü",
@@ -578,7 +578,7 @@
       "isBoss": "Bu sensin.",
       "task": "Görev",
       "noTask": "görev metni yok",
-      "notHooked": "bağlı değil: yalnızca Claude Code'un oturum kaydından biliniyor, bu yüzden henüz gösterilecek tur yok",
+      "notHooked": "bağlı değil: bu oturum için henüz hook olayı gelmedi",
       "lastPrompt": "Son prompt",
       "lastReply": "Son yanıt",
       "promptsHidden": "gizli: prompt kaydı kapalı",
@@ -630,14 +630,14 @@
       "sendingDeny": "ret gönderiliyor…",
       "rememberNote": "İzin ver ve hatırla: {what}",
       "title": {
-        "use": "Claude şunu kullanmak istiyor: {tool}",
-        "run": "Claude şunu çalıştırmak istiyor: {what}",
-        "write": "Claude şuraya yazmak istiyor: {what}",
-        "edit": "Claude şunu düzenlemek istiyor: {what}",
-        "read": "Claude şunu okumak istiyor: {what}",
-        "fetch": "Claude şunu getirmek istiyor: {what}",
-        "search": "Claude şunu aramak istiyor: {what}",
-        "findFiles": "Claude dosya bulmak istiyor: {what}"
+        "use": "Antigravity şunu kullanmak istiyor: {tool}",
+        "run": "Antigravity şunu çalıştırmak istiyor: {what}",
+        "write": "Antigravity şuraya yazmak istiyor: {what}",
+        "edit": "Antigravity şunu düzenlemek istiyor: {what}",
+        "read": "Antigravity şunu okumak istiyor: {what}",
+        "fetch": "Antigravity şunu getirmek istiyor: {what}",
+        "search": "Antigravity şunu aramak istiyor: {what}",
+        "findFiles": "Antigravity dosya bulmak istiyor: {what}"
       },
       "remember": {
         "nothing": "Hatırlanacak bir şey yok",
@@ -1118,68 +1118,6 @@
             "posta güvercini zamanı"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "yeni PR'ı gördün mü?",
-            "2000 satırlık olan mı? evet...",
-            "test de yok",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "main'e direkt kim pushladı?",
-            "ben değildim",
-            "git blame başka diyor",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "tab mı boşluk mu?",
-            "boşluk tabii ki",
-            "engellendin ve şikayet edildin"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "bu toplantı bir slack mesajı olabilirdi",
-            "bu slack mesajı da sessizlik olabilirdi"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "bunu Rust'la yeniden yazmalıyız",
-            "bunu her hafta söylüyorsun",
-            "ve her hafta haklıyım"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "2019'dan kalma bir TODO buldum",
-            "ne yazıyor",
-            "\"bunu sonra düzelt\"",
-            "sonra şimdi",
-            "hayır. sonra sonradır."
-          ]
-        },
-        "ai": {
-          "lines": [
-            "bugün AI benden iyi kod yazdı",
-            "çıta zaten düşüktü ama",
-            "kaba ama haklı"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "dün ne yaptın?",
-            "karmaşık bir sorunu araştırdım",
-            "yani 6 saat Google'ladın",
-            "ben \"araştırma\" demeyi tercih ederim"
-          ]
-        }
       }
     }
   },
@@ -1210,7 +1148,7 @@
       "dropped_other": "🗑️ {name} için sıraya konan {count} prompt düşürüldü: {why}",
       "sessionEnded": "oturum bitti",
       "ambiguous": "🤔 {mention} {count} oturumla eşleşiyor: {names}. Bunun yerine oturum id'sini kullan.",
-      "notTrusted": "🔒 {name} için prompt'u yalnızca bu Mac'teki ofis sayfası sıraya koyabilir (telefon, proxy üzerinden açılan bir sayfa ya da ofis bağlantısı olmayan bir sayfa koyamaz)",
+      "notTrusted": "🔒 {name} için prompt'u yalnızca bu bilgisayardaki ofis sayfası sıraya koyabilir (telefon, proxy üzerinden açılan bir sayfa ya da ofis bağlantısı olmayan bir sayfa koyamaz)",
       "noHooks": "🔌 {name} oturumunda ofis hook'ları yok, prompt'u teslim edecek bir şey yok: {command} çalıştır ve o oturumu yeniden başlat",
       "tooLong": "{length} karakter, sınır {limit}",
       "full": "zaten {count} prompt onu bekliyor",
@@ -1252,7 +1190,7 @@
       "signOff": "İyi iş, ekip."
     },
     "notify": {
-      "title": "Claude seni bekliyor",
+      "title": "Antigravity seni bekliyor",
       "message": "{project} · {tool} {phrase}",
       "bash": "bir komut çalıştırmak istiyor",
       "write": "bir dosya yazmak istiyor",

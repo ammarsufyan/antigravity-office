@@ -24,6 +24,11 @@ export function isMainAgent(a: Pick<Agent, 'id'>): boolean {
   return a.id.startsWith(MAIN_ID_PREFIX)
 }
 
+/** Short human-readable session prefix (strips the `antigravity:` prefix so IDs stay distinct). */
+export function shortSessionId(id: string): string {
+  return id.replace(/^antigravity:/, '').slice(0, 8)
+}
+
 /**
  * Kinds that need a person at the keyboard right now — `registry` included:
  * Claude Code marks an unhooked session "waiting" exactly while a dialog or a

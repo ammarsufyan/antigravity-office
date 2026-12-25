@@ -24,10 +24,6 @@ export interface Interaction {
   sound?: 'bell'
 }
 
-function pick(arr: string[]): string {
-  return arr[Math.floor(Math.random() * arr.length)]
-}
-
 /**
  * What clicking a piece of furniture does. The kanban board (and the
  * whiteboard) reads out the task board on the wall when a session has one

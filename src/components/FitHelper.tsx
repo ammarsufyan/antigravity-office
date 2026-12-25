@@ -70,9 +70,6 @@ export function exportHatFit(table: Record<HatKind, Record<string, HatNudge>>): 
   return `export const HAT_FIT: Readonly<Record<HatKind, Readonly<Record<string, HatNudge>>>> = {\n  santa: {\n${kind('santa').map(l => `${l}\n`).join('')}  },\n  witch: {\n${kind('witch').map(l => `${l}\n`).join('')}  },\n}\n`
 }
 
-/** The character of a sprite key: `dev-1-front-left` -> `dev-1` */
-const characterOf = (key: string) => key.replace(/-(front|rear)-(left|right)$/, '')
-
 /**
  * The URLs to try for a sprite, best first: its seasonal copy for the tab's
  * holiday (what the office draws then, e.g. a Christmas jumper), then the

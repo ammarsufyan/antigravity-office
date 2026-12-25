@@ -30,20 +30,32 @@ function trayIcon() {
   return image
 }
 
+const MAX_JSON_BYTES = 1024 * 1024
+
 /** GET a JSON URL; null on any failure (server down, timeout, bad JSON). */
 function fetchJson(url, timeoutMs = 2000) {
   return new Promise((resolve) => {
+    let settled = false
+    const done = (val) => { if (!settled) { settled = true; resolve(val) } }
     const req = http.get(url, (res) => {
       let body = ''
       res.setEncoding('utf8')
-      res.on('data', (chunk) => { body += chunk })
+      res.on('data', (chunk) => {
+        if (body.length + chunk.length > MAX_JSON_BYTES) {
+          req.destroy()
+          done(null)
+          return
+        }
+        body += chunk
+      })
+      res.on('error', () => done(null))
       res.on('end', () => {
-        if (res.statusCode !== 200) return resolve(null)
-        try { resolve(JSON.parse(body)) } catch { resolve(null) }
+        if (res.statusCode !== 200) return done(null)
+        try { done(JSON.parse(body)) } catch { done(null) }
       })
     })
-    req.on('error', () => resolve(null))
-    req.setTimeout(timeoutMs, () => { req.destroy(); resolve(null) })
+    req.on('error', () => done(null))
+    req.setTimeout(timeoutMs, () => { req.destroy(); done(null) })
   })
 }
 
@@ -63,6 +75,7 @@ function createTray({ serverUrl, getState, actions, pollMs = 5000 }) {
   tray.setToolTip(APP_NAME)
   let summary = null
   let timer = null
+  let polling = false
 
   function refresh() {
     const template = trayMenuTemplate({ ...getState(), status: statusText(summary) }, actions)
@@ -70,16 +83,22 @@ function createTray({ serverUrl, getState, actions, pollMs = 5000 }) {
   }
 
   async function poll() {
-    const [agents, sessions] = await Promise.all([
-      fetchJson(`${serverUrl}/agents`),
-      fetchJson(`${serverUrl}/sessions`),
-    ])
-    if (tray.isDestroyed()) return
-    summary = officeSummary({ agents, sessions })
-    tray.setToolTip(`${APP_NAME} — ${statusText(summary)}`)
-    if (process.platform === 'darwin') tray.setTitle(trayTitle(summary))
-    refresh()
-    if (actions.onSummary) actions.onSummary(summary)
+    if (polling) return
+    polling = true
+    try {
+      const [agents, sessions] = await Promise.all([
+        fetchJson(`${serverUrl}/agents`),
+        fetchJson(`${serverUrl}/sessions`),
+      ])
+      if (tray.isDestroyed()) return
+      summary = officeSummary({ agents, sessions })
+      tray.setToolTip(`${APP_NAME} — ${statusText(summary)}`)
+      if (process.platform === 'darwin') tray.setTitle(trayTitle(summary))
+      refresh()
+      if (actions.onSummary) actions.onSummary(summary)
+    } finally {
+      polling = false
+    }
   }
 
   // With a context menu set, a click opens the menu on macOS and Linux;

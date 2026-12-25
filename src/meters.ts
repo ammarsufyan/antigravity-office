@@ -14,6 +14,7 @@
 
 import { useSyncExternalStore } from 'react'
 import type { OfficeEvent } from './types'
+import { shortSessionId } from './mainState'
 import { t } from './i18n'
 
 export interface ContextStatus {
@@ -274,7 +275,7 @@ export function electricityPeriod(tokensPerMin: number): number {
 }
 
 export function sessionLabel(s: SessionStatus): string {
-  return s.project || s.sessionId.slice(0, 8)
+  return s.project || shortSessionId(s.sessionId)
 }
 
 export function modelLabel(s: SessionStatus): string {
@@ -291,7 +292,7 @@ export function modelLabel(s: SessionStatus): string {
  * claude -p runs whose hooks already report, and the full installer next to
  * the plugin would deliver every event twice.
  */
-export const STATUS_LINE_INSTALL = 'npm run install-status-line'
+export const STATUS_LINE_INSTALL = 'npm run install-antigravity'
 
 /** MEMORY estimated from the transcript: no status line reports for this session */
 export function isEstimated(s: SessionStatus): boolean {

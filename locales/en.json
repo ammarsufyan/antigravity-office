@@ -103,7 +103,7 @@
         "over200k": " · over 200k",
         "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · session {id}",
-        "rateHead": "RATE LIMITS (claude.ai subscription)",
+        "rateHead": "RATE LIMITS (subscription)",
         "rate5h": "5-hour window {percent}% used",
         "rate7d": "7-day window {percent}% used",
         "resets": " · resets {time}",
@@ -271,7 +271,7 @@
       "hoursMinutes": "{hours} h {minutes} min"
     },
     "sessions": {
-      "notHookedHint": "Not hooked — run `npm run install-hooks` (or /plugin install agent-office) to see what it is doing",
+      "notHookedHint": "Not hooked — run `npm run install-antigravity` to see what it is doing",
       "notHooked": "not hooked",
       "ariaLabel": "Antigravity sessions",
       "workers_one": "{count} worker",
@@ -282,8 +282,8 @@
         "cwd": "cwd: {cwd}",
         "model": "model: {model}",
         "started": "started: {source}",
-        "registry": "claude: {status} (registry)",
-        "claude": "claude: {state}",
+        "registry": "agent: {status} (registry)",
+        "claude": "agent: {state}",
         "pid": "pid {pid}",
         "workers": "workers: {count} ({working} working)",
         "ended": "ended",
@@ -570,7 +570,7 @@
       "ariaNamed": "{name} — inspector",
       "close": "Close",
       "closeTitle": "Close (Esc)",
-      "roleMain": "session claude",
+      "roleMain": "session agent",
       "tookTitle": "how long it took",
       "forTitle": "how long it has been at it",
       "took": "took {elapsed}",
@@ -1275,68 +1275,6 @@
             "carrier pigeon time"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "have you seen the new PR?",
-            "the 2000 line one? yeah...",
-            "no tests either",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "who pushed directly to main?",
-            "wasnt me",
-            "git blame says otherwise",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "tabs or spaces?",
-            "spaces obviously",
-            "blocked and reported"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "this meeting could have been a slack message",
-            "this slack message could have been silence"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "we should rewrite in Rust",
-            "you say that every week",
-            "and Im right every week"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "found a TODO from 2019",
-            "what does it say",
-            "\"fix this later\"",
-            "later is now",
-            "no. later is later."
-          ]
-        },
-        "ai": {
-          "lines": [
-            "the AI wrote better code than me today",
-            "low bar tbf",
-            "rude but fair"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "what did you do yesterday?",
-            "investigated a complex issue",
-            "you mean you googled for 6 hours",
-            "I prefer \"research\""
-          ]
-        }
       }
     }
   },
@@ -1367,7 +1305,7 @@
       "dropped_other": "🗑️ {count} prompts queued for {name} dropped: {why}",
       "sessionEnded": "the session ended",
       "ambiguous": "🤔 {mention} matches {count} sessions: {names}. Use the session id instead.",
-      "notTrusted": "🔒 Only the office page on this Mac can queue a prompt for {name} (not the phone, a page through a proxy, or a page without the office link)",
+      "notTrusted": "🔒 Only the office page on this machine can queue a prompt for {name} (not the phone, a page through a proxy, or a page without the office link)",
       "noHooks": "🔌 {name} has no office hooks, so nothing would deliver the prompt: run {command} and restart that session",
       "tooLong": "it is {length} characters, the limit is {limit}",
       "full": "{count} prompts are already waiting for it",

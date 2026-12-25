@@ -54,9 +54,9 @@
         "readOnly": "읽기 전용 페이지: 사무실 토큰이 없어서 서버가 변경을 거부해요. 바꾸려면 npm run open의 링크를 여세요.",
         "waiting": "사무실 서버가 아직 응답하지 않았어요.",
         "answer": "여기서 권한 응답",
-        "answerTitle": "Claude가 기다리는 동안 사무실에 뜨는 카드로 권한 요청에 답할 수 있어요",
+        "answerTitle": "Antigravity가 기다리는 동안 사무실에 뜨는 카드로 권한 요청에 답할 수 있어요",
         "notify": "권한 대기 알림",
-        "notifyTitle": "Claude가 권한을 기다리기 시작하면 데스크톱 알림을 보내요",
+        "notifyTitle": "Antigravity가 권한을 기다리기 시작하면 데스크톱 알림을 보내요",
         "logging": "프롬프트 기록",
         "logOff": "끔",
         "logSummary": "요약",
@@ -66,7 +66,7 @@
         "hintFull": "프롬프트와 답변을 최대 2000자까지.",
         "rowsStay": "chat.db에 이미 있는 행은",
         "ai": "AI 채팅 모니터",
-        "aiTitle": "Claude가 #office-general에 답하게 해 주는 채팅 감시자",
+        "aiTitle": "Antigravity가 #office-general에 답하게 해 주는 채팅 감시자",
         "bossSprite": "보스 스프라이트:",
         "bossSpriteIn": "·",
         "bossSpriteWhen": "(서버를 시작할 때 읽어요).",
@@ -99,34 +99,34 @@
         "model": "모델 {model}",
         "effort": " · effort {effort}",
         "over200k": " · 200k 초과",
-        "claudeCode": " · Claude Code {version}",
+        "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · 세션 {id}",
-        "rateHead": "사용 한도 (claude.ai 구독)",
+        "rateHead": "사용 한도 (구독)",
         "rate5h": "5시간 창 {percent}% 사용",
         "rate7d": "7일 창 {percent}% 사용",
         "resets": " · {time}에 초기화",
         "spendLimit": "지출 한도 {percent}% 사용"
       },
-      "clutter": "🗂️ Claude 책상이 어질러지고 있어요 — {session} 컨텍스트 {percent}%",
-      "clutterEstimated": "🗂️ Claude 책상이 어질러지고 있어요 — {session} 컨텍스트 {percent}% (추정)",
+      "clutter": "🗂️ Antigravity 책상이 어질러지고 있어요 — {session} 컨텍스트 {percent}%",
+      "clutterEstimated": "🗂️ Antigravity 책상이 어질러지고 있어요 — {session} 컨텍스트 {percent}% (추정)",
       "unnamedModel": "이름 없는 모델",
       "window": {
         "oneM": "창 {size} 토큰: 이 세션은 {model}의 [1m] 버전을 써요",
         "unknown": "창 {size} 토큰으로 가정: {model}이(가) 사무실 모델 표에 없어서 대략적인 값이에요",
         "overflow": "창 {size} 토큰으로 가정: 200,000 넘게 쓰고 있으니 {model}은(는) 1M 버전일 거예요 (대략적)",
-        "table": "{model}의 창 {size} 토큰 (Claude Code 모델 표 기준)"
+        "table": "{model}의 창 {size} 토큰 (모델 표 기준)"
       },
       "estimate": {
         "estSuffix": " · 추정",
         "compacted": "압축됨: 창이 방금 비워졌어요. 트랜스크립트의 다음 답변이 계기판을 다시 채워요",
-        "fromTranscript": "이 세션에 등록된 상태 표시줄이 없어서 세션 트랜스크립트(마지막 답변의 사용량)로 추정했어요",
+        "fromTranscript": "세션 트랜스크립트(마지막 답변의 사용량)로 추정했어요",
         "needsBoth": "급여와 전기는 상태 표시줄이 필요해요: {command}"
       },
       "needs": {
-        "payrollHead": "급여는 상태 표시줄이 필요해요 — Claude Code는 비용을 statusLine 명령에만 알려 줘요",
-        "electricityHead": "전기는 상태 표시줄이 필요해요 — Claude Code는 분당 토큰을 statusLine 명령에만 알려 줘요",
-        "none_other": "이 세션 {count}개에는 등록된 상태 표시줄이 없어요 (플러그인 설치 또는 claude -p). 메모리는 트랜스크립트로 추정해요",
-        "register": "등록 방법: {command} (Claude-Office 체크아웃에서)"
+        "payrollHead": "급여는 상태 업데이트가 필요해요 — 패시브 훅은 비용을 보고하지 않아요",
+        "electricityHead": "전기는 상태 업데이트가 필요해요 — 패시브 훅은 분당 토큰을 보고하지 않아요",
+        "none_other": "메모리는 {count}개 Antigravity 세션 트랜스크립트로 추정해요",
+        "register": "훅 설정: {command} (Antigravity-Office 체크아웃에서)"
       }
     },
     "rooms": {
@@ -235,8 +235,8 @@
         "offline": "사무실 서버 {url}: 연결할 수 없음",
         "start": "체크아웃에서 시작: {command}  (또는 {alt})",
         "hooksSeen_other": "훅: 서버 시작 후 이벤트 {count}개, 마지막 {ago}",
-        "hooksWaiting": "훅: 아직 없음 — Claude Code가 도구를 실행하면 발생해요",
-        "hooksMissing": "훅: {span} 동안 없음. Claude Code가 도구를 호출하는데도 아무것도 안 보이면 훅이 설치되지 않은 거예요: {command}",
+        "hooksWaiting": "훅: 아직 없음 — Antigravity가 도구를 실행하면 발생해요",
+        "hooksMissing": "훅: {span} 동안 없음. Antigravity가 도구를 호출하는데도 아무것도 안 보이면 훅이 설치되지 않은 거예요: {command}",
         "counts": "세션: {sessions} · 에이전트: {agents} · 클라이언트: {clients}",
         "notHooked_other": "훅 없음: {names} — {command}을(를) 실행하면 무엇을 하는지 볼 수 있어요",
         "waitingOnYou": "확인 대기 중:",
@@ -263,9 +263,9 @@
       "hoursMinutes": "{hours}시간 {minutes}분"
     },
     "sessions": {
-      "notHookedHint": "훅 없음 — `npm run install-hooks`(또는 /plugin install agent-office)를 실행하면 무엇을 하는지 볼 수 있어요",
+      "notHookedHint": "훅 없음 — `npm run install-antigravity`를 실행하면 무엇을 하는지 볼 수 있어요",
       "notHooked": "훅 없음",
-      "ariaLabel": "Claude Code 세션",
+      "ariaLabel": "Antigravity 세션",
       "workers_other": "작업자 {count}명",
       "tip": {
         "tool": "도구: {tool}",
@@ -273,8 +273,8 @@
         "cwd": "cwd: {cwd}",
         "model": "모델: {model}",
         "started": "시작: {source}",
-        "registry": "claude: {status} (레지스트리)",
-        "claude": "claude: {state}",
+        "registry": "에이전트: {status} (레지스트리)",
+        "claude": "에이전트: {state}",
         "pid": "pid {pid}",
         "workers": "작업자: {count}명 ({working}명 작업 중)",
         "ended": "종료됨",
@@ -459,11 +459,11 @@
       "on": "켜짐",
       "off": "꺼짐",
       "answerHere": "여기서 응답: {state}",
-      "answerOnTitle": "사무실에서 권한 요청에 답할 수 있어요 (Claude가 기다리는 동안 카드가 떠요) — 클릭해서 끄기",
+      "answerOnTitle": "사무실에서 권한 요청에 답할 수 있어요 (Antigravity가 기다리는 동안 카드가 떠요) — 클릭해서 끄기",
       "answerOffTitle": "권한 요청은 터미널에서만 답해요 — 클릭하면 사무실에서도 답할 수 있어요",
       "notify": "알림: {state}",
-      "notifyOnTitle": "Claude가 권한을 기다리기 시작하면 데스크톱 알림(프로젝트와 도구만)을 보내요 — 클릭해서 끄기",
-      "notifyOffTitle": "Claude가 권한을 기다려도 데스크톱 알림을 보내지 않아요 — 클릭해서 켜기",
+      "notifyOnTitle": "Antigravity가 권한을 기다리기 시작하면 데스크톱 알림(프로젝트와 도구만)을 보내요 — 클릭해서 끄기",
+      "notifyOffTitle": "Antigravity가 권한을 기다려도 데스크톱 알림을 보내지 않아요 — 클릭해서 켜기",
       "removeReaction": "클릭해서 삭제",
       "seen": "읽음",
       "seenAlt": "읽음",
@@ -497,7 +497,7 @@
       },
       "offline": "연결 안 됨. 사무실이 멈췄거나 이 링크가 바뀌었을 수 있어요:",
       "offlineAfter": "명령이 현재 링크를 출력해요.",
-      "metersEmpty": "아직 보고한 세션이 없어요. Claude Code가 작업을 시작하면 급여, 전기, 메모리가 여기에 나타나요.",
+      "metersEmpty": "아직 보고한 세션이 없어요. Antigravity가 작업을 시작하면 급여, 전기, 메모리가 여기에 나타나요.",
       "tabsAria": "사무실 패널"
     },
     "viewer": {
@@ -554,7 +554,7 @@
       "ariaNamed": "{name} — 정보",
       "close": "닫기",
       "closeTitle": "닫기 (Esc)",
-      "roleMain": "세션 claude",
+      "roleMain": "세션 에이전트",
       "tookTitle": "걸린 시간",
       "forTitle": "작업한 시간",
       "took": "{elapsed} 걸림",
@@ -562,7 +562,7 @@
       "isBoss": "바로 당신이에요.",
       "task": "작업",
       "noTask": "작업 내용 없음",
-      "notHooked": "훅 없음: Claude Code 세션 레지스트리로만 알고 있어서 아직 보여 줄 턴이 없어요",
+      "notHooked": "훅 없음: 이 세션에서 아직 훅 이벤트가 도착하지 않았어요",
       "lastPrompt": "마지막 프롬프트",
       "lastReply": "마지막 답변",
       "promptsHidden": "숨김: 프롬프트 기록 꺼짐",
@@ -611,14 +611,14 @@
       "sendingDeny": "거부 보내는 중…",
       "rememberNote": "허용 및 기억: {what}",
       "title": {
-        "use": "Claude가 사용하려 해요: {tool}",
-        "run": "Claude가 실행하려 해요: {what}",
-        "write": "Claude가 쓰려 해요: {what}",
-        "edit": "Claude가 수정하려 해요: {what}",
-        "read": "Claude가 읽으려 해요: {what}",
-        "fetch": "Claude가 가져오려 해요: {what}",
-        "search": "Claude가 검색하려 해요: {what}",
-        "findFiles": "Claude가 파일을 찾으려 해요: {what}"
+        "use": "Antigravity가 사용하려 해요: {tool}",
+        "run": "Antigravity가 실행하려 해요: {what}",
+        "write": "Antigravity가 쓰려 해요: {what}",
+        "edit": "Antigravity가 수정하려 해요: {what}",
+        "read": "Antigravity가 읽으려 해요: {what}",
+        "fetch": "Antigravity가 가져오려 해요: {what}",
+        "search": "Antigravity가 검색하려 해요: {what}",
+        "findFiles": "Antigravity가 파일을 찾으려 해요: {what}"
       },
       "remember": {
         "nothing": "기억할 것 없음",
@@ -1098,68 +1098,6 @@
             "비둘기 편지 시대로 복귀"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "새 PR 봤어요?",
-            "2000줄짜리요? 네...",
-            "테스트도 없어요",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "누가 main에 직접 푸시했어요?",
-            "저 아니에요",
-            "git blame은 아니라던데요",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "탭이에요, 스페이스예요?",
-            "당연히 스페이스죠",
-            "차단하고 신고했어요"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "이 회의는 Slack 메시지면 충분했어요",
-            "이 Slack 메시지는 침묵이면 충분했어요"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "Rust로 다시 짜야 해요",
-            "매주 그 소리 하잖아요",
-            "그리고 매주 제 말이 맞죠"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "2019년 TODO를 발견했어요",
-            "뭐라고 써 있어요?",
-            "\"나중에 고치기\"",
-            "나중이 바로 지금이에요",
-            "아뇨. 나중은 나중이에요."
-          ]
-        },
-        "ai": {
-          "lines": [
-            "오늘은 AI가 저보다 코드를 잘 짰어요",
-            "솔직히 기준이 낮잖아요",
-            "무례하지만 맞는 말이네요"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "어제 뭐 했어요?",
-            "복잡한 이슈를 조사했어요",
-            "6시간 구글링했다는 거죠?",
-            "\"리서치\"라고 불러 주세요"
-          ]
-        }
       }
     }
   },
@@ -1189,7 +1127,7 @@
       "dropped_other": "🗑️ {name}에 예약된 프롬프트 {count}개 삭제됨: {why}",
       "sessionEnded": "세션이 끝났어요",
       "ambiguous": "🤔 {mention}에 해당하는 세션이 {count}개예요: {names}. 세션 id를 대신 쓰세요.",
-      "notTrusted": "🔒 {name}에 프롬프트를 예약할 수 있는 건 이 Mac의 사무실 페이지뿐이에요 (휴대폰, 프록시를 거친 페이지, 사무실 링크가 없는 페이지는 안 돼요)",
+      "notTrusted": "🔒 {name}에 프롬프트를 예약할 수 있는 건 이 컴퓨터의 사무실 페이지뿐이에요 (휴대폰, 프록시를 거친 페이지, 사무실 링크가 없는 페이지는 안 돼요)",
       "noHooks": "🔌 {name}에는 사무실 훅이 없어서 프롬프트를 전달할 수 없어요: {command} 실행 후 그 세션을 다시 시작하세요",
       "tooLong": "{length}자예요. 한도는 {limit}자예요",
       "full": "이미 프롬프트 {count}개가 기다리고 있어요",
@@ -1223,7 +1161,7 @@
       "signOff": "다들 수고했어요."
     },
     "notify": {
-      "title": "Claude가 기다리고 있어요",
+      "title": "Antigravity가 기다리고 있어요",
       "message": "{project} · {tool} {phrase}",
       "bash": "명령을 실행하려 해요",
       "write": "파일을 쓰려 해요",

@@ -2,22 +2,18 @@
  * Tagged releases. .github/workflows/release.yml builds the desktop installers
  * on a `v*` tag and uploads them to a draft GitHub release, from the `build`
  * section of package.json. These checks keep the workflow, that section and
- * electron/after-pack.cjs in step with each other, and run
- * scripts/sync-plugin-version.mjs — the `version` script that moves
- * .claude-plugin/plugin.json to package.json's version when `npm version`
- * cuts a release (tests/plugin.test.ts fails when the two differ).
+ * electron/after-pack.cjs in step with each other.
  */
 
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8')
-const SYNC = join(ROOT, 'scripts', 'sync-plugin-version.mjs')
 
 const pkg = JSON.parse(read('package.json'))
 const build = pkg.build

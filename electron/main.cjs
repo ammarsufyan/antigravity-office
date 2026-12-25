@@ -9,6 +9,7 @@ const { pathToFileURL } = require('url')
 const {
   APP_NAME,
   serverPortFromEnv,
+  uiPortFromEnv,
   serverUrls,
   classifyHealth,
   classifyIndex,
@@ -38,6 +39,7 @@ const {
   officeProofMatches,
   healthChallenge,
   writeRedirectPage,
+  windowsDefaultBrowser,
   opensInBrowser,
 } = require('./helpers.cjs')
 const { createTray } = require('./tray.cjs')
@@ -52,7 +54,8 @@ const { createMacBackend } = require('./mac-update.cjs')
 // `AGENT_OFFICE_PORT=4000 electron .` — or the variable in the environment a
 // packaged app is launched with — moves the whole desktop app at once.
 const SERVER_PORT = serverPortFromEnv(process.env)
-const { serverUrl: SERVER_URL, healthUrl: HEALTH_URL, viteUrl: VITE_URL, allowedOrigins } = serverUrls(SERVER_PORT)
+const UI_DEV_PORT = uiPortFromEnv(process.env)
+const { serverUrl: SERVER_URL, healthUrl: HEALTH_URL, viteUrl: VITE_URL, allowedOrigins } = serverUrls(SERVER_PORT, UI_DEV_PORT)
 
 // Allowed origins for navigation and new-window events: the Vite dev server
 // (3333) and the office server (SERVER_PORT), by name or loopback IP.
@@ -142,32 +145,38 @@ async function probeServer() {
 function waitForServer(retries = 30, intervalMs = 300) {
   return new Promise((resolve) => {
     let attempts = 0
+    let done = false
+
+    const finish = (ok) => {
+      if (done) return
+      done = true
+      resolve(ok)
+    }
 
     function attempt() {
+      if (done) return
       attempts++
+      let handled = false
+      const retryOrFail = () => {
+        if (done || handled) return
+        handled = true
+        if (attempts < retries) setTimeout(attempt, intervalMs)
+        else finish(false)
+      }
       const req = http.get(HEALTH_URL, (res) => {
+        res.resume()
+        req.setTimeout(0)
         if (res.statusCode === 200) {
-          resolve(true)
-        } else if (attempts < retries) {
-          setTimeout(attempt, intervalMs)
+          handled = true
+          finish(true)
         } else {
-          resolve(false)
+          retryOrFail()
         }
       })
-      req.on('error', () => {
-        if (attempts < retries) {
-          setTimeout(attempt, intervalMs)
-        } else {
-          resolve(false)
-        }
-      })
+      req.on('error', retryOrFail)
       req.setTimeout(1000, () => {
         req.destroy()
-        if (attempts < retries) {
-          setTimeout(attempt, intervalMs)
-        } else {
-          resolve(false)
-        }
+        retryOrFail()
       })
     }
 
@@ -205,6 +214,7 @@ function startServer() {
   const child = server.adopt(spawn(command, [SERVER_ENTRY], {
     stdio: 'pipe',
     env,
+    windowsHide: true,
   }))
 
   child.stdout.on('data', (data) => {
@@ -251,6 +261,7 @@ function maybeCaptureScreenshot() {
   if (!file) return
   const delay = Number(process.env.AGENT_OFFICE_SCREENSHOT_DELAY_MS) || 3000
   setTimeout(async () => {
+    if (!win || win.isDestroyed()) return
     try {
       const image = await win.webContents.capturePage()
       fs.writeFileSync(file, image.toPNG())
@@ -398,6 +409,12 @@ async function serverHoldsToken(token) {
   }
 }
 
+function openExternalSafe(url) {
+  Promise.resolve(shell.openExternal(url)).catch((err) => {
+    console.warn(`[main] Could not open ${redactLink(url)}:`, err?.message || err)
+  })
+}
+
 async function openInBrowser() {
   let token = readOfficeToken(TOKEN_FILE)
   if (token && !(await serverHoldsToken(token))) {
@@ -405,15 +422,25 @@ async function openInBrowser() {
     token = null
   }
   if (!token) {
-    shell.openExternal(`${SERVER_URL}/`)
+    openExternalSafe(`${SERVER_URL}/`)
     return
   }
   try {
     writeRedirectPage(REDIRECT_FILE, officeLink(SERVER_URL, token))
-    shell.openExternal(pathToFileURL(REDIRECT_FILE).href)
+    const target = pathToFileURL(REDIRECT_FILE).href
+    if (process.platform === 'win32') {
+      const browser = windowsDefaultBrowser()
+      if (browser) {
+        const child = spawn(browser, [target], { stdio: 'ignore', detached: true, windowsHide: true })
+        child.on('error', () => openExternalSafe(target))
+        child.unref()
+        return
+      }
+    }
+    openExternalSafe(target)
   } catch (err) {
     console.error('[main] Could not write the redirect page:', err.message)
-    shell.openExternal(`${SERVER_URL}/`)
+    openExternalSafe(`${SERVER_URL}/`)
   }
 }
 
@@ -458,7 +485,7 @@ let autoUpdater = null
 /** Open the release page: only a URL that passes releasePageUrl again, never anything else. */
 function openUpdate() {
   const url = availableUpdate && releasePageUrl(availableUpdate.url)
-  if (url) shell.openExternal(url)
+  if (url) openExternalSafe(url)
 }
 
 /** "Restart to update to vX.Y.Z": install the downloaded update and start it. */
@@ -712,7 +739,7 @@ async function createWindow() {
   // Prevent opening new windows (links, window.open, etc.); the
   // translation-error report goes to the browser instead (opensInBrowser)
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (opensInBrowser(url)) shell.openExternal(url)
+    if (opensInBrowser(url)) openExternalSafe(url)
     return { action: 'deny' }
   })
 
@@ -727,7 +754,7 @@ async function createWindow() {
   })
 
   win.webContents.on('did-fail-load', (_event, code, description, failedUrl) => {
-    console.error(`[main] Window failed to load ${failedUrl}: ${description} (${code})`)
+    console.error(`[main] Window failed to load ${redactLink(failedUrl)}: ${description} (${code})`)
   })
 
   // The window's shortcuts, handled before the page or a menu sees the keys:

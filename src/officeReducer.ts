@@ -1265,7 +1265,9 @@ function reduceEvent(state: OfficeState, action: OfficeAction, env: OfficeEnv): 
 
     case 'mcp_done': {
       const id = action.agentId ?? action.agent?.id
-      if (!id) return action.server ? mcpDone(state, action.server, action.sessionId, env) : none
+      const agent = id ? state.agents.find(a => a.id === id) : undefined
+      // Server stale sweeps send `mcp-<server>-<ts>` which matches no seated agent; route to the server-room worker like mcp_call
+      if (!agent) return action.server ? mcpDone(state, action.server, action.sessionId, env) : none
       return { state: { ...state, agents: state.agents.map(a => (a.id === id ? { ...a, statusText: action.result ?? t('ui.office.done') } : a)) }, effects: [] }
     }
 
@@ -1316,7 +1318,10 @@ function reduceEvent(state: OfficeState, action: OfficeAction, env: OfficeEnv): 
 
       let msgSender: string, msgRole: string, msgColor: string
       const role = action.role
-      if (sender.toLowerCase() === 'claude') {
+      if (sender.toLowerCase() === 'antigravity') {
+        const c = cfgFor(CLAUDE_ROLE)
+        msgSender = 'Antigravity'; msgRole = CLAUDE_ROLE; msgColor = c.color
+      } else if (sender.toLowerCase() === 'claude') {
         // From the AI watcher/bridge: always Claude
         const c = cfgFor(CLAUDE_ROLE)
         msgSender = c.title; msgRole = CLAUDE_ROLE; msgColor = c.color

@@ -262,7 +262,7 @@ async function start(ctx, { detach, open }) {
 }
 
 /** Cross-platform stop by pid files (Windows, macOS, Linux). */
-async function stopServer(ctx) {
+async function stopServer(ctx, { force = false } = {}) {
   let stopped = 0
   for (const [label, file] of [['Server', 'server.pid'], ['Chat watcher', 'chat-watcher.pid'], ['Vite dev server', 'vite.pid']]) {
     const full = join(ctx.officeHome, file)
@@ -274,9 +274,13 @@ async function stopServer(ctx) {
       process.kill(pid, 'SIGTERM')
       // Wait briefly for the process to release its port before returning
       const deadline = Date.now() + STOP_GRACE_MS
+      let alive = true
       while (Date.now() < deadline) {
-        try { process.kill(pid, 0) } catch { break }
+        try { process.kill(pid, 0) } catch { alive = false; break }
         await sleep(50)
+      }
+      if (alive && force) {
+        try { process.kill(pid, 'SIGKILL') } catch {}
       }
       ctx.out.write(`${label} stopped (pid ${pid})\n`)
       stopped++
@@ -345,7 +349,7 @@ export async function main(argv, { root = PACKAGE_ROOT, env = process.env, out =
     case 'open':
       return openOffice({ env: runEnv, print: flags.has('--print'), out, err })
     case 'stop':
-      return stopServer(ctx)
+      return stopServer(ctx, { force: flags.has('--force') || flags.has('-f') })
     case 'install-hooks':
       return installHooks(ctx)
     case 'uninstall-hooks':
@@ -358,7 +362,10 @@ export async function main(argv, { root = PACKAGE_ROOT, env = process.env, out =
 
 function isMainModule() {
   try {
-    return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+    if (!process.argv[1]) return false
+    const a = realpathSync(process.argv[1])
+    const b = realpathSync(fileURLToPath(import.meta.url))
+    return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
   } catch {
     return false
   }

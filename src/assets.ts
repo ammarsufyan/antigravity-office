@@ -102,20 +102,3 @@ export const ASSETS: Record<string, SpriteAsset> = {
   'room-office-day':   { path: '/rooms/office-day.png', width: 800, height: 600, category: 'room' },
   'room-office-night': { path: '/rooms/office-night.png', width: 800, height: 600, category: 'room' },
 }
-
-// Helper: get asset by key, returns path or fallback
-export function getAssetPath(key: string): string | null {
-  return ASSETS[key]?.path ?? null
-}
-
-// Helper: get all assets by category
-export function getAssetsByCategory(category: SpriteAsset['category']): Record<string, SpriteAsset> {
-  return Object.fromEntries(
-    Object.entries(ASSETS).filter(([, a]) => a.category === category)
-  )
-}
-
-// Helper: check if an asset exists in the manifest
-export function hasAsset(key: string): boolean {
-  return key in ASSETS
-}

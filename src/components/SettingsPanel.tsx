@@ -33,7 +33,7 @@ import {
   LOG_PROMPTS_LEVELS, type LogPromptsLevel,
 } from '../serverSettings'
 import LanguagePicker from './LanguagePicker'
-import { applyLanguage, currentLanguage, languageList, reportUrl, t, useT } from '../i18n'
+import { applyLanguage, currentLanguage, languageList, t, useT } from '../i18n'
 import '../styles/settings.css'
 
 interface SettingsPanelProps {
@@ -186,10 +186,10 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onClose, anchor, dayNightMode, onDayNightMode, volume, muted, onVolumeChange, onToggleMute, ambience, onAmbienceChange, readOnly, simMode,
 }) => {
   const theme = useTheme()
-  const server = useServerSettings()
+  const server = useServerSettings(simMode)
   const tr = useT()
   useSeasonArt() // Why: re-render when a season turns out to have art or not (the "no art yet" note)
-  const [seasonPref, setSeasonPref] = React.useState<SeasonPreference>(LOADED_SEASON_PREF)
+  const [seasonPref, setSeasonPref] = React.useState<SeasonPreference>(() => readSeasonPreference())
   const ref = useRef<HTMLDivElement>(null)
 
   // Focus the dialog on open; Escape or a click elsewhere closes it and hands focus back to the gear
@@ -343,10 +343,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
         <div className="sp-note sp-foot">{tr('ui.settings.server.bossSprite')} <code>boss.sprite</code> {tr('ui.settings.server.bossSpriteIn')} <code>office.config.json</code> {tr('ui.settings.server.bossSpriteWhen')}</div>
       </section>
-
-      <div className="sp-note sp-foot">
-        <a className="sp-link" href={reportUrl(currentLanguage())} target="_blank" rel="noopener noreferrer">{tr('ui.settings.language.report')}</a>
-      </div>
     </div>
   )
 }

@@ -51,7 +51,9 @@ module.exports = async function afterPack(context) {
 
   const moduleDir = path.join(packager.getResourcesDir(appOutDir), 'app', 'node_modules', MODULE)
   if (!fs.existsSync(path.join(moduleDir, 'package.json'))) {
-    throw new Error(`[after-pack] ${MODULE} not found at ${moduleDir} — is "asar" off and ${MODULE} a production dependency?`)
+    // server/chat-db.js falls back to Node 22+'s built-in node:sqlite when better-sqlite3 is absent
+    console.log(`  • after-pack  ${MODULE}: not installed; relying on built-in node:sqlite`)
+    return
   }
 
   fs.rmSync(path.join(moduleDir, 'build'), { recursive: true, force: true })

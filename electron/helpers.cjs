@@ -9,6 +9,7 @@
  * scripts/open-office.mjs (`npm run open`) shares the link helpers.
  */
 
+const { execFileSync } = require('child_process')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -35,6 +36,15 @@ function serverPortFromEnv(env = process.env) {
   if (!/^\d{1,5}$/.test(text)) return DEFAULT_SERVER_PORT
   const port = Number(text)
   return port >= 1 && port <= 65535 ? port : DEFAULT_SERVER_PORT
+}
+
+function uiPortFromEnv(env = process.env) {
+  const raw = env && env.AGENT_OFFICE_UI_PORT
+  if (typeof raw !== 'string' || raw === '') return VITE_DEV_PORT
+  const text = raw.trim()
+  if (!/^\d{1,5}$/.test(text)) return VITE_DEV_PORT
+  const port = Number(text)
+  return port >= 1 && port <= 65535 ? port : VITE_DEV_PORT
 }
 
 /**
@@ -106,7 +116,7 @@ function serverPlan(found, packaged) {
 /** The dialog for a 'conflict': what is on the port and the ways out. */
 function serverConflictMessage(port) {
   return `Another Agent Office server is already running on port ${port}, but it has no built office page to show ` +
-    '(a checkout started with start-office.sh or `npm run dev:all`, say).\n\n' +
+    '(a checkout started with `npm run dev:all` or `npm run server` before `npm run build`, say).\n\n' +
     `Stop that server, or run \`npm run build\` in its checkout, or launch ${APP_NAME} with AGENT_OFFICE_PORT set to a free port.`
 }
 
@@ -293,10 +303,44 @@ function redirectPage(link) {
  * planted there is replaced, not written through. Returns the path.
  */
 function writeRedirectPage(file, link) {
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
   try { fs.unlinkSync(file) } catch (err) { if (err.code !== 'ENOENT') throw err }
   fs.writeFileSync(file, redirectPage(link), { mode: 0o600, flag: 'wx' })
   try { fs.chmodSync(file, 0o600) } catch {}
   return file
+}
+
+/** Extract the executable path from a Windows registry shell open command line (expanding %VAR% entries). */
+function parseWindowsCommandExe(commandLine, env = process.env) {
+  if (typeof commandLine !== 'string') return null
+  const s = commandLine.trim()
+  const m = /^"([^"]+)"/.exec(s) || /^(\S+)/.exec(s)
+  if (!m?.[1]) return null
+  return m[1].replace(/%([^%]+)%/g, (whole, name) => {
+    if (!env) return whole
+    const key = Object.keys(env).find(k => k.toLowerCase() === name.toLowerCase())
+    return key && typeof env[key] === 'string' ? env[key] : whole
+  })
+}
+
+/**
+ * Windows default HTTP browser executable (e.g. Chrome/Edge), or null.
+ * Opening a local .html redirect file via explorer.exe / ShellExecute launches
+ * the `.html` file editor (often VS Code) instead of the user's web browser;
+ * querying the `http` URL association avoids that while keeping the token off the CLI.
+ */
+function windowsDefaultBrowser(env = process.env) {
+  try {
+    const progOut = execFileSync('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice', '/v', 'ProgId'], { encoding: 'utf8', timeout: 2000, windowsHide: true })
+    const progId = /ProgId\s+REG_SZ\s+(\S+)/.exec(progOut)?.[1]
+    if (!progId || !/^[A-Za-z0-9._-]+$/.test(progId)) return null
+    const cmdOut = execFileSync('reg', ['query', `HKCR\\${progId}\\shell\\open\\command`, '/ve'], { encoding: 'utf8', timeout: 2000, windowsHide: true })
+    const rawCmd = /REG_(?:EXPAND_)?SZ\s+(.+)/.exec(cmdOut)?.[1]
+    const exe = parseWindowsCommandExe(rawCmd, env)
+    return exe && fs.existsSync(exe) ? exe : null
+  } catch {
+    return null
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -665,6 +709,7 @@ module.exports = {
   DEFAULT_SERVER_PORT,
   VITE_DEV_PORT,
   serverPortFromEnv,
+  uiPortFromEnv,
   serverUrls,
   classifyHealth,
   officeProofMatches,
@@ -685,6 +730,8 @@ module.exports = {
   redactLink,
   redirectPage,
   writeRedirectPage,
+  parseWindowsCommandExe,
+  windowsDefaultBrowser,
   LAYOUT,
   ROOM_VIEWPORT,
   MIN_SIZE,

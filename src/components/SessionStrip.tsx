@@ -21,7 +21,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { Agent, SessionInfo } from '../types'
-import { mainId, isMainAgent, mainTone, mainPillText, shortModel, projectFromCwd, type PillTone } from '../mainState'
+import { mainId, isMainAgent, mainTone, mainPillText, shortModel, projectFromCwd, shortSessionId, type PillTone } from '../mainState'
 import { clientLabel } from '../tools'
 import { t, useT } from '../i18n'
 
@@ -42,8 +42,8 @@ interface SessionStripProps {
 /** What the pill is labelled: the title, the registry name for an unhooked session, else the project */
 export function pillLabel(session: SessionInfo): string {
   if (session.title) return session.title
-  if (session.hooked === false) return session.registry?.name ?? session.project ?? projectFromCwd(session.cwd) ?? session.id.slice(0, 8)
-  return session.project ?? session.id.slice(0, 8)
+  if (session.hooked === false) return session.registry?.name ?? session.project ?? projectFromCwd(session.cwd) ?? shortSessionId(session.id)
+  return session.project ?? shortSessionId(session.id)
 }
 
 function describe(session: SessionInfo, claude: Agent | undefined, workerCount: number, workingCount: number): string {

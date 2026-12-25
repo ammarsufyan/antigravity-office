@@ -62,12 +62,7 @@ if (isPhoneFullPage) {
   captureOfficeToken()
 }
 
-// A phone link opened in a tab that already shows the office (scanning the QR
-// code again after `--rotate`) only changes the fragment: no page load, so
-// the capture above never runs and the secret would sit in the address bar.
-// Take it out here too, then reload so every part of the page starts from the
-// secret it now holds. Phone-full pages only: the other two links keep the
-// behaviour they have always had.
+// Strip credentials from the address bar if a link is pasted into an already-open tab.
 if (isPhoneFullPage) {
   window.addEventListener('hashchange', () => {
     const { found, value, raw } = splitHashParam(window.location.hash, 'phone', isPhoneSecret)
@@ -77,5 +72,14 @@ if (isPhoneFullPage) {
     // Why not reload on a malformed value: it changed nothing, and the
     // address is already clean
     if (after !== before && (value !== null || raw === PHONE_OFF)) window.location.reload()
+  })
+} else {
+  window.addEventListener('hashchange', () => {
+    if (pageViewerKey || !mayCarryOfficeToken(window.location)) {
+      stripOfficeToken()
+      captureViewerKey()
+    } else {
+      captureOfficeToken()
+    }
   })
 }

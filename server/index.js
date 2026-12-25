@@ -2395,7 +2395,7 @@ function dropQueuedPrompts(session, why) {
  */
 function queuePromptFromChat(req, res, { sender, text, mention, found }) {
   if (found.ambiguous) {
-    const names = found.ambiguous.map(s => `@${String(s.id).slice(0, 8)} (${mentionName(s)})`).join(', ')
+    const names = found.ambiguous.map(s => `@${String(s.id).replace(/^antigravity:/, '').slice(0, 8)} (${mentionName(s)})`).join(', ')
     systemLine(t('server.system.ambiguous', { mention: `@${mention.name}`, count: found.ambiguous.length, names }))
     return res.status(409).json({ error: 'ambiguous mention' })
   }

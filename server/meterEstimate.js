@@ -96,6 +96,9 @@ export const MODEL_WINDOWS = Object.freeze({
   'gemini-3-flash':        { window: EXTENDED_WINDOW, name: 'Gemini 3 Flash' },
   'gemini-3.5-pro':        { window: EXTENDED_WINDOW, name: 'Gemini 3.5 Pro' },
   'gemini-4-neon':         { window: EXTENDED_WINDOW, name: 'Gemini 4 Neon' },
+  'gemini-4-carbon':       { window: EXTENDED_WINDOW, name: 'Gemini 4 Carbon' },
+  'gemini-4-helium':       { window: EXTENDED_WINDOW, name: 'Gemini 4 Helium' },
+  'gemini-4-hydrogen':     { window: EXTENDED_WINDOW, name: 'Gemini 4 Hydrogen' },
   'gemini-4-pro':          { window: EXTENDED_WINDOW, name: 'Gemini 4 Pro' },
   'gemini-4-flash':        { window: EXTENDED_WINDOW, name: 'Gemini 4 Flash' },
 })

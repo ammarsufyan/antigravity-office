@@ -54,9 +54,9 @@
         "readOnly": "読み取り専用ページ：オフィストークンがないため、サーバーは変更を拒否します。変更するには npm run open のリンクを開いてください。",
         "waiting": "オフィスサーバーからまだ応答がありません。",
         "answer": "ここで許可に応答",
-        "answerTitle": "Claude が待っている間、オフィスのカードから許可ダイアログに応答できます",
+        "answerTitle": "Antigravity が待っている間、オフィスのカードから許可ダイアログに応答できます",
         "notify": "許可待ちを通知",
-        "notifyTitle": "Claude が許可待ちになるとデスクトップ通知を出します",
+        "notifyTitle": "Antigravity が許可待ちになるとデスクトップ通知を出します",
         "logging": "プロンプト記録",
         "logOff": "オフ",
         "logSummary": "要約",
@@ -66,7 +66,7 @@
         "hintFull": "プロンプトと返信を2000文字まで。",
         "rowsStay": "chat.db にある既存の行は",
         "ai": "AI チャット監視",
-        "aiTitle": "Claude が #office-general に返信できるようにするチャット監視",
+        "aiTitle": "Antigravity が #office-general に返信できるようにするチャット監視",
         "bossSprite": "ボスのスプライト：",
         "bossSpriteIn": "設定場所：",
         "bossSpriteWhen": "（サーバー起動時に読み込み）。",
@@ -99,34 +99,34 @@
         "model": "モデル {model}",
         "effort": " · effort {effort}",
         "over200k": " · 200k 超",
-        "claudeCode": " · Claude Code {version}",
+        "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · セッション {id}",
-        "rateHead": "レート制限（claude.ai サブスクリプション）",
+        "rateHead": "レート制限（サブスクリプション）",
         "rate5h": "5時間枠 {percent}% 使用",
         "rate7d": "7日間枠 {percent}% 使用",
         "resets": " · {time} にリセット",
         "spendLimit": "利用上限 {percent}% 使用"
       },
-      "clutter": "🗂️ Claude のデスクが散らかってきた — {session} のコンテキストが {percent}%",
-      "clutterEstimated": "🗂️ Claude のデスクが散らかってきた — {session} のコンテキストが {percent}%（推定）",
+      "clutter": "🗂️ Antigravity のデスクが散らかってきた — {session} のコンテキストが {percent}%",
+      "clutterEstimated": "🗂️ Antigravity のデスクが散らかってきた — {session} のコンテキストが {percent}%（推定）",
       "unnamedModel": "名前のないモデル",
       "window": {
         "oneM": "ウィンドウ {size} トークン：このセッションは {model} の [1m] 版を使用",
         "unknown": "ウィンドウ {size} トークンと仮定：{model} はオフィスのモデル表にないため、値は概算です",
         "overflow": "ウィンドウ {size} トークンと仮定：200,000 を超えて使用中なので、{model} は 1M 版のはず（概算）",
-        "table": "{model} のウィンドウ {size} トークン（Claude Code のモデル表）"
+        "table": "{model} のウィンドウ {size} トークン（モデル表）"
       },
       "estimate": {
         "estSuffix": " · 推定",
         "compacted": "圧縮済み：ウィンドウが空になったところです。トランスクリプトの次の返信でメーターが戻ります",
-        "fromTranscript": "このセッションにはステータスラインが登録されていないため、セッションのトランスクリプト（直近の返信の使用量）から推定",
+        "fromTranscript": "セッションのトランスクリプト（直近の返信の使用量）から推定",
         "needsBoth": "給与と電気代にはステータスラインが必要：{command}"
       },
       "needs": {
-        "payrollHead": "給与にはステータスラインが必要 — Claude Code はコストを statusLine コマンドにしか報告しません",
-        "electricityHead": "電気代にはステータスラインが必要 — Claude Code は毎分のトークン数を statusLine コマンドにしか報告しません",
-        "none_other": "この {count} セッションにはステータスラインが登録されていません（プラグインでのインストールか claude -p）。メモリはトランスクリプトから推定しています",
-        "register": "登録方法：{command}（Claude-Office のチェックアウトから）"
+        "payrollHead": "給与にはステータス更新が必要 — パッシブフックはコストを報告しません",
+        "electricityHead": "電気代にはステータス更新が必要 — パッシブフックは毎分のトークン数を報告しません",
+        "none_other": "メモリは {count} 件の Antigravity セッションのトランスクリプトから推定しています",
+        "register": "フック設定：{command}（Antigravity-Office のチェックアウトから）"
       }
     },
     "rooms": {
@@ -235,8 +235,8 @@
         "offline": "オフィスサーバー {url}：到達できません",
         "start": "チェックアウトから起動：{command}  （または {alt}）",
         "hooksSeen_other": "フック：サーバー起動以来 {count} 件、最終 {ago}",
-        "hooksWaiting": "フック：まだなし — Claude Code がツールを実行すると発火します",
-        "hooksMissing": "フック：{span} の間なし。Claude Code がツールを呼んでいるのに何も出ないなら、フックが未インストールです：{command}",
+        "hooksWaiting": "フック：まだなし — Antigravity がツールを実行すると発火します",
+        "hooksMissing": "フック：{span} の間なし。Antigravity がツールを呼んでいるのに何も出ないなら、フックが未インストールです：{command}",
         "counts": "セッション：{sessions} · エージェント：{agents} · クライアント：{clients}",
         "notHooked_other": "未フック：{names} — {command} を実行すると作業内容が見えます",
         "waitingOnYou": "あなた待ち：",
@@ -263,9 +263,9 @@
       "hoursMinutes": "{hours}時間{minutes}分"
     },
     "sessions": {
-      "notHookedHint": "未フック — `npm run install-hooks`（または /plugin install agent-office）を実行すると作業内容が見えます",
+      "notHookedHint": "未フック — `npm run install-antigravity` を実行すると作業内容が見えます",
       "notHooked": "未フック",
-      "ariaLabel": "Claude Code セッション",
+      "ariaLabel": "Antigravity セッション",
       "workers_other": "ワーカー {count}",
       "tip": {
         "tool": "ツール：{tool}",
@@ -273,8 +273,8 @@
         "cwd": "cwd：{cwd}",
         "model": "モデル：{model}",
         "started": "開始：{source}",
-        "registry": "claude：{status}（レジストリ）",
-        "claude": "claude：{state}",
+        "registry": "エージェント：{status}（レジストリ）",
+        "claude": "エージェント：{state}",
         "pid": "pid {pid}",
         "workers": "ワーカー：{count}（作業中 {working}）",
         "ended": "終了",
@@ -459,11 +459,11 @@
       "on": "オン",
       "off": "オフ",
       "answerHere": "ここで応答：{state}",
-      "answerOnTitle": "許可ダイアログにオフィスから応答できます（Claude が待つ間カードが出ます） — クリックでオフ",
+      "answerOnTitle": "許可ダイアログにオフィスから応答できます（Antigravity が待つ間カードが出ます） — クリックでオフ",
       "answerOffTitle": "許可ダイアログにはターミナルでのみ応答します — クリックでオフィスからも応答可能に",
       "notify": "通知：{state}",
-      "notifyOnTitle": "Claude が許可待ちになるとデスクトップ通知（プロジェクトとツールのみ） — クリックでオフ",
-      "notifyOffTitle": "Claude が許可待ちでもデスクトップ通知なし — クリックでオン",
+      "notifyOnTitle": "Antigravity が許可待ちになるとデスクトップ通知（プロジェクトとツールのみ） — クリックでオフ",
+      "notifyOffTitle": "Antigravity が許可待ちでもデスクトップ通知なし — クリックでオン",
       "removeReaction": "クリックで削除",
       "seen": "既読",
       "seenAlt": "既読",
@@ -497,7 +497,7 @@
       },
       "offline": "未接続です。オフィスが停止しているか、このリンクが置き換えられました：",
       "offlineAfter": "で現在のリンクを表示できます。",
-      "metersEmpty": "まだどのセッションも報告していません。Claude Code が作業を始めると、給与・電気代・メモリがここに表示されます。",
+      "metersEmpty": "まだどのセッションも報告していません。Antigravity が作業を始めると、給与・電気代・メモリがここに表示されます。",
       "tabsAria": "オフィスのパネル"
     },
     "viewer": {
@@ -554,7 +554,7 @@
       "ariaNamed": "{name} — 詳細",
       "close": "閉じる",
       "closeTitle": "閉じる (Esc)",
-      "roleMain": "セッションの claude",
+      "roleMain": "セッションエージェント",
       "tookTitle": "かかった時間",
       "forTitle": "取り組んでいる時間",
       "took": "所要 {elapsed}",
@@ -562,7 +562,7 @@
       "isBoss": "それはあなたです。",
       "task": "タスク",
       "noTask": "タスク本文なし",
-      "notHooked": "未フック：Claude Code のセッションレジストリでしか把握していないため、表示できるターンはまだありません",
+      "notHooked": "未フック：このセッションのフックイベントはまだ届いていません",
       "lastPrompt": "最後のプロンプト",
       "lastReply": "最後の返信",
       "promptsHidden": "非表示：プロンプトオフ",
@@ -611,14 +611,14 @@
       "sendingDeny": "拒否を送信中…",
       "rememberNote": "許可して記憶：{what}",
       "title": {
-        "use": "Claude が {tool} を使おうとしています",
-        "run": "Claude が {what} を実行しようとしています",
-        "write": "Claude が {what} に書き込もうとしています",
-        "edit": "Claude が {what} を編集しようとしています",
-        "read": "Claude が {what} を読もうとしています",
-        "fetch": "Claude が {what} を取得しようとしています",
-        "search": "Claude が {what} を検索しようとしています",
-        "findFiles": "Claude が {what} のファイルを探そうとしています"
+        "use": "Antigravity が {tool} を使おうとしています",
+        "run": "Antigravity が {what} を実行しようとしています",
+        "write": "Antigravity が {what} に書き込もうとしています",
+        "edit": "Antigravity が {what} を編集しようとしています",
+        "read": "Antigravity が {what} を読もうとしています",
+        "fetch": "Antigravity が {what} を取得しようとしています",
+        "search": "Antigravity が {what} を検索しようとしています",
+        "findFiles": "Antigravity が {what} のファイルを探そうとしています"
       },
       "remember": {
         "nothing": "記憶するものはありません",
@@ -1098,68 +1098,6 @@
             "伝書鳩の出番"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "新しい PR 見た？",
-            "2000行のやつ？うん...",
-            "テストもなし",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "main に直接プッシュしたの誰？",
-            "俺じゃない",
-            "git blame は違うって言ってる",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "タブ派？スペース派？",
-            "スペースに決まってる",
-            "ブロックして通報しました"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "この会議、Slack のメッセージで済んだよね",
-            "そのメッセージも沈黙で済んだよね"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "Rust で書き直そう",
-            "毎週それ言ってる",
-            "で、毎週正しい"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "2019年の TODO 見つけた",
-            "なんて書いてある？",
-            "「あとで直す」",
-            "あとでは今だ",
-            "いや。あとではあとで。"
-          ]
-        },
-        "ai": {
-          "lines": [
-            "今日は AI の方が俺よりいいコード書いた",
-            "正直ハードル低いけどね",
-            "失礼だけど正論"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "昨日は何してた？",
-            "複雑な問題を調査してました",
-            "6時間ググってたってことね",
-            "「リサーチ」と呼んでほしい"
-          ]
-        }
       }
     }
   },
@@ -1189,7 +1127,7 @@
       "dropped_other": "🗑️ {name} 宛てに予約したプロンプト {count} 件を破棄：{why}",
       "sessionEnded": "セッションが終了した",
       "ambiguous": "🤔 {mention} は {count} 個のセッションに一致します：{names}。セッション ID を使ってください。",
-      "notTrusted": "🔒 {name} にプロンプトを予約できるのは、この Mac のオフィスページだけです（スマホ、プロキシ経由のページ、オフィスのリンクなしで開いたページは不可）",
+      "notTrusted": "🔒 {name} にプロンプトを予約できるのは、このパソコンのオフィスページだけです（スマホ、プロキシ経由のページ、オフィスのリンクなしで開いたページは不可）",
       "noHooks": "🔌 {name} にはオフィスのフックがないため、プロンプトを届ける手段がありません：{command} を実行して、そのセッションを再起動してください",
       "tooLong": "{length} 文字あります。上限は {limit} 文字です",
       "full": "すでに {count} 件のプロンプトが待っています",
@@ -1223,7 +1161,7 @@
       "signOff": "お疲れさま、チーム。"
     },
     "notify": {
-      "title": "Claude が呼んでいます",
+      "title": "Antigravity が呼んでいます",
       "message": "{project} · {tool} が{phrase}",
       "bash": "コマンドを実行しようとしています",
       "write": "ファイルに書き込もうとしています",

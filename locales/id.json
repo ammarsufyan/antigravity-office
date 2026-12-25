@@ -106,7 +106,7 @@
         "over200k": " · di atas 200k",
         "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · sesi {id}",
-        "rateHead": "BATAS PEMAKAIAN (langganan claude.ai)",
+        "rateHead": "BATAS PEMAKAIAN (langganan)",
         "rate5h": "jendela 5 jam terpakai {percent}%",
         "rate7d": "jendela 7 hari terpakai {percent}%",
         "resets": " · reset {time}",
@@ -274,7 +274,7 @@
       "hoursMinutes": "{hours} j {minutes} mnt"
     },
     "sessions": {
-      "notHookedHint": "Tanpa hook — jalankan `npm run install-hooks` (atau /plugin install agent-office) untuk melihat apa yang sedang dikerjakannya",
+      "notHookedHint": "Tanpa hook — jalankan `npm run install-antigravity` untuk melihat apa yang sedang dikerjakannya",
       "notHooked": "tanpa hook",
       "ariaLabel": "Sesi Antigravity",
       "workers_one": "{count} pekerja",
@@ -285,8 +285,8 @@
         "cwd": "cwd: {cwd}",
         "model": "model: {model}",
         "started": "dimulai: {source}",
-        "registry": "claude: {status} (registry)",
-        "claude": "claude: {state}",
+        "registry": "agen: {status} (registry)",
+        "claude": "agen: {state}",
         "pid": "pid {pid}",
         "workers": "pekerja: {count} ({working} bekerja)",
         "ended": "selesai",
@@ -572,7 +572,7 @@
       "ariaNamed": "{name} — inspektur",
       "close": "Tutup",
       "closeTitle": "Tutup (Esc)",
-      "roleMain": "sesi claude",
+      "roleMain": "agen sesi",
       "tookTitle": "berapa lama waktunya",
       "forTitle": "sudah berapa lama dikerjakan",
       "took": "butuh {elapsed}",
@@ -1120,68 +1120,6 @@
             "saatnya merpati pos"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "sudah lihat PR barunya?",
-            "yang 2000 baris itu? iya...",
-            "tanpa tes juga",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "siapa yang push langsung ke main?",
-            "bukan aku",
-            "git blame bilang lain",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "tab atau spasi?",
-            "spasi lah",
-            "diblokir dan dilaporkan"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "rapat ini harusnya cukup lewat pesan Slack",
-            "pesan Slack ini harusnya cukup diam saja"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "kita harus tulis ulang pakai Rust",
-            "kamu bilang gitu tiap minggu",
-            "dan aku benar tiap minggu"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "nemu TODO dari 2019",
-            "isinya apa",
-            "\"perbaiki nanti\"",
-            "nanti itu sekarang",
-            "bukan. nanti ya nanti."
-          ]
-        },
-        "ai": {
-          "lines": [
-            "AI nulis kode lebih bagus dari aku hari ini",
-            "standarnya rendah sih",
-            "kasar tapi adil"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "kemarin ngapain aja?",
-            "menyelidiki masalah yang rumit",
-            "maksudmu googling 6 jam",
-            "aku lebih suka bilang \"riset\""
-          ]
-        }
       }
     }
   },
@@ -1212,7 +1150,7 @@
       "dropped_other": "🗑️ {count} prompt yang diantrekan untuk {name} dibuang: {why}",
       "sessionEnded": "sesinya sudah selesai",
       "ambiguous": "🤔 {mention} cocok dengan {count} sesi: {names}. Pakai id sesi saja.",
-      "notTrusted": "🔒 Hanya halaman kantor di Mac ini yang bisa mengantrekan prompt untuk {name} (bukan ponsel, halaman lewat proxy, atau halaman tanpa link kantor)",
+      "notTrusted": "🔒 Hanya halaman kantor di komputer ini yang bisa mengantrekan prompt untuk {name} (bukan ponsel, halaman lewat proxy, atau halaman tanpa link kantor)",
       "noHooks": "🔌 {name} tidak punya hook kantor, jadi tidak ada yang akan mengantarkan prompt: jalankan {command} lalu mulai ulang sesi itu",
       "tooLong": "panjangnya {length} karakter, batasnya {limit}",
       "full": "sudah ada {count} prompt yang menunggu untuknya",

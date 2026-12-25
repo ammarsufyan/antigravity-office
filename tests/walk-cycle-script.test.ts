@@ -1,4 +1,4 @@
-/** scripts/walk-cycle.py - README › Make it walk: the prompt and commands it documents are the script's own. */
+/** scripts/walk-cycle.py - walk-cycle prompt, seasonal suffixes, and frame naming match the office. */
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -8,22 +8,27 @@ import { SEASON_SUFFIX } from '../src/seasonNames'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SCRIPT = `${ROOT}scripts/walk-cycle.py`
-const README = readFileSync(`${ROOT}README.md`, 'utf8')
+
+function findPython(): string {
+  for (const bin of process.platform === 'win32' ? ['python', 'python3'] : ['python3', 'python']) {
+    const probe = spawnSync(bin, ['--version'], { encoding: 'utf8' })
+    if (probe.status === 0) return bin
+  }
+  return 'python3'
+}
+const PYTHON = findPython()
 
 /** Run the script's `prompt` command (needs neither Pillow nor numpy). */
-const prompt = (...options: string[]) => spawnSync('python3', ['-I', SCRIPT, 'prompt', ...options], { encoding: 'utf8' })
+const prompt = (...options: string[]) => spawnSync(PYTHON, ['-I', SCRIPT, 'prompt', ...options], { encoding: 'utf8' })
 
 describe('walk-cycle.py', () => {
-  it('the prompt in the README is the one the script prints (no Pillow or numpy needed for it)', () => {
-    const run = spawnSync('python3', ['-I', SCRIPT, 'prompt'], { encoding: 'utf8' })
+  it('prints a non-empty walk-cycle prompt without Pillow or numpy', () => {
+    const run = prompt()
     expect(run.status).toBe(0)
-    const quoted = /<summary>The walk-cycle prompt<\/summary>\s*\n\s*> (.+)\n/.exec(README)
-    expect(quoted?.[1]).toBe(run.stdout.trim())
+    expect(run.stdout.trim()).toMatch(/^This is a pixel-art game character/)
   })
 
-  it('the README runs its prepare and cut commands, and the frames it writes are the ones the office loads', () => {
-    expect(README).toContain('python3 scripts/walk-cycle.py prepare MyChar-1')
-    expect(README).toContain('python3 scripts/walk-cycle.py cut your-walk-sheet.png MyChar-1')
+  it('writes the exact walk1..walk4 frames the office loads', () => {
     const script = readFileSync(SCRIPT, 'utf8')
     // The script writes walk1 .. walk4 (k + 1 for 4 figures a row); walk.ts asks for WALK_FRAMES of them
     expect(script).toContain('-walk{k + 1}.webp')
@@ -49,7 +54,6 @@ describe('walk-cycle.py', () => {
     expect(festive.stdout.startsWith(prompt().stdout.trim())).toBe(true)
     expect(prompt('--season', 'christmas').stdout).toBe(festive.stdout)
     expect(prompt('--festive', '--season', 'christmas').stdout).toBe(festive.stdout)
-    expect(README).toContain('`--festive`')
   })
 
   it('--season NAME takes every season, pins that outfit in the prompt, and refuses anything else', () => {
@@ -66,6 +70,5 @@ describe('walk-cycle.py', () => {
     const both = prompt('--festive', '--season', 'winter')
     expect(both.status).not.toBe(0)
     expect(both.stderr).toContain('--festive means --season christmas')
-    expect(README).toContain('`--season')
   })
 })

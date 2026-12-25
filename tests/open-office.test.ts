@@ -25,7 +25,7 @@ function tempDir(prefix = 'agent-office-open-') {
   dirs.push(dir)
   return dir
 }
-afterAll(() => { for (const d of dirs) rmSync(d, { recursive: true, force: true }) })
+afterAll(() => { for (const d of dirs) try { rmSync(d, { recursive: true, force: true }) } catch {} })
 
 /** A writable stream stand-in that keeps what was written. */
 function sink() {
@@ -42,8 +42,8 @@ function fakeOpener(bin: string, name: string, exitCode: number, log: string) {
 describe('electron/helpers.cjs: the office link', () => {
   it('runtimeDirFromEnv follows AGENT_OFFICE_HOME like the server', () => {
     expect(h.runtimeDirFromEnv({ AGENT_OFFICE_HOME: '/tmp/x' }, '/home/me')).toBe('/tmp/x')
-    expect(h.runtimeDirFromEnv({}, '/home/me')).toBe('/home/me/.agent-office')
-    expect(h.runtimeDirFromEnv({ AGENT_OFFICE_HOME: '' }, '/home/me')).toBe('/home/me/.agent-office')
+    expect(h.runtimeDirFromEnv({}, '/home/me')).toBe(join('/home/me', '.agent-office'))
+    expect(h.runtimeDirFromEnv({ AGENT_OFFICE_HOME: '' }, '/home/me')).toBe(join('/home/me', '.agent-office'))
   })
 
   it('readOfficeToken: a well-formed token (trailing newline allowed), else null', () => {
@@ -79,7 +79,15 @@ describe('electron/helpers.cjs: the office link', () => {
     expect(h.redirectPage('http://x/"><script>alert(1)</script>')).not.toContain('<script>alert(1)')
   })
 
-  it('writeRedirectPage writes it 0600 and replaces a planted symlink instead of writing through it', () => {
+  it('writeRedirectPage creates parent dirs and writes the redirect page', () => {
+    const dir = join(tempDir(), 'nested', 'dir')
+    const file = join(dir, REDIRECT_FILE_NAME)
+    h.writeRedirectPage(file, h.officeLink('http://127.0.0.1:3334', TOKEN))
+    expect(readFileSync(file, 'utf8')).toContain(TOKEN)
+    if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600)
+  })
+
+  it.skipIf(process.platform === 'win32')('writeRedirectPage writes it 0600 and replaces a planted symlink instead of writing through it', () => {
     const dir = tempDir()
     const other = join(tempDir(), 'victim')
     writeFileSync(other, 'untouched')
@@ -195,7 +203,7 @@ describe('npm run open (scripts/open-office.mjs)', () => {
     expect(out.text).toBe(`Agent Office: http://127.0.0.1:3998/#token=${office.server.AUTH_TOKEN}\n`)
   })
 
-  it('opens a 0600 redirect page in the runtime dir, so the token is never on the opener\'s command line', async () => {
+  it.skipIf(process.platform === 'win32')('opens a 0600 redirect page in the runtime dir, so the token is never on the opener\'s command line', async () => {
     const bin = tempDir('agent-office-bin-')
     const log = join(bin, 'opened.log')
     fakeOpener(bin, 'xdg-open', 0, log)

@@ -132,51 +132,6 @@ export const RANDOM_EVENTS: RandomOfficeEvent[] = [
 ]
 
 /** One drama exchange: lines alternate between the two people, starting with the first. */
-function conversation(lines: string[]): { sender: number; text: string }[] {
-  // Why: every exchange alternates 0,1,0,1, so the speaker follows from the line's
-  // position and a translation can keep, add or drop lines without a sender list
-  return lines.map((text, i) => ({ sender: i % 2, text }))
-}
-
-// Office drama conversations
-export const DRAMA_CONVERSATIONS = [
-  {
-    trigger: 'coffee-meet',
-    get messages() { return conversation(list('chatter.events.drama.coffeeMeet.lines')) },
-  },
-  {
-    trigger: 'who-pushed',
-    get messages() { return conversation(list('chatter.events.drama.whoPushed.lines')) },
-  },
-  {
-    trigger: 'tabs-vs-spaces',
-    get messages() { return conversation(list('chatter.events.drama.tabsVsSpaces.lines')) },
-  },
-  {
-    trigger: 'meeting',
-    get messages() { return conversation(list('chatter.events.drama.meeting.lines')) },
-  },
-  {
-    trigger: 'framework',
-    get messages() { return conversation(list('chatter.events.drama.framework.lines')) },
-  },
-  {
-    trigger: 'legacy',
-    get messages() { return conversation(list('chatter.events.drama.legacy.lines')) },
-  },
-  {
-    trigger: 'ai',
-    get messages() { return conversation(list('chatter.events.drama.ai.lines')) },
-  },
-  {
-    trigger: 'standup-excuse',
-    get messages() { return conversation(list('chatter.events.drama.standupExcuse.lines')) },
-  },
-]
-
-// Slack reactions that randomly appear on messages
-export const SLACK_REACTIONS = ['👍', '🔥', '💀', '😂', '🚀', '❤️', '👀', '💯', '🎉', '😅', '🤔', '⚡']
-
 // Dunder Mifflin themed events — used when Office theme is active
 export const OFFICE_EVENTS: RandomOfficeEvent[] = [
   {

@@ -31,10 +31,12 @@ interface AgentCardProps {
   agent?: Agent
   /** The sessions the socket knows (their main record carries the prompt text) */
   sessions?: SessionInfo[]
+  /** ?sim / ?video: do not poll the live server */
+  simMode?: boolean
   onClose: () => void
 }
 
-const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], onClose }) => {
+const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], simMode = false, onClose }) => {
   const tr = useT()
   const [data, setData] = useState<Inspection | null>(null)
   const [missing, setMissing] = useState<'unknown' | 'unreachable' | null>(null)
@@ -51,12 +53,18 @@ const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], on
     setSide(cardSide(agentRef.current?.position.x))
   }, [agentId])
 
-  // Fetch on open, then every INSPECT_POLL_MS; nothing runs once closed
+  // Fetch on open, then every INSPECT_POLL_MS; nothing runs once closed, in simMode, on the boss, or after a 404
   useEffect(() => {
     if (!agentId) return
     setData(null)
     setMissing(null)
+    if (simMode || agentId === 'boss' || agentRef.current?.role === 'boss') {
+      setMissing('unknown')
+      return
+    }
     let cancelled = false
+    let timer: ReturnType<typeof setInterval> | null = null
+    const stopPolling = () => { if (timer !== null) { clearInterval(timer); timer = null } }
     const load = async () => {
       try {
         // The UI token from the WebSocket snapshot (src/permissions.ts keeps it) is
@@ -69,8 +77,8 @@ const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], on
           headers: token ? { Authorization: `Bearer ${token}` } : officeAuthHeaders(),
         })
         if (cancelled) return
-        // A finished worker answers 404 once the server lets it go: keep its last card
-        if (res.status === 404) { setMissing('unknown'); return }
+        // A finished worker answers 404 once the server lets it go: keep its last card and stop polling
+        if (res.status === 404) { setMissing('unknown'); stopPolling(); return }
         if (!res.ok) { setMissing('unreachable'); return }
         setData(await res.json() as Inspection)
         setMissing(null)
@@ -81,9 +89,9 @@ const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], on
       }
     }
     void load()
-    const timer = setInterval(() => void load(), INSPECT_POLL_MS)
-    return () => { cancelled = true; clearInterval(timer) }
-  }, [agentId])
+    timer = setInterval(() => void load(), INSPECT_POLL_MS)
+    return () => { cancelled = true; stopPolling() }
+  }, [agentId, simMode])
 
   // Esc closes
   useEffect(() => {

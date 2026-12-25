@@ -27,6 +27,7 @@ import {
   isEstimated, estimateMarker, formatMemory, estimateTip, needsStatusLineTip, STATUS_LINE_INSTALL,
 } from '../meters'
 import { t, useT } from '../i18n'
+import { shortSessionId } from '../mainState'
 
 const MAX_ROWS = 4
 
@@ -74,7 +75,7 @@ function memoryTip(s: SessionStatus): string[] {
     t('ui.meters.tip.model', { model: modelLabel(s) }) + (s.modelId && s.modelId !== s.model ? ` (${s.modelId})` : '') +
       (s.effort ? t('ui.meters.tip.effort', { effort: s.effort }) : '') + (s.exceeds200k ? t('ui.meters.tip.over200k') : '') +
       (s.version ? t('ui.meters.tip.claudeCode', { version: s.version }) : ''),
-    t('ui.meters.tip.costLine', { amount: `$${s.cost.toFixed(4)}`, duration: formatDuration(s.durationMs), id: s.sessionId.slice(0, 8) }),
+    t('ui.meters.tip.costLine', { amount: `$${s.cost.toFixed(4)}`, duration: formatDuration(s.durationMs), id: shortSessionId(s.sessionId) }),
   ]
 }
 

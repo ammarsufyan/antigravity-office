@@ -43,6 +43,7 @@ export interface ServerSettings {
 
 let state: ServerSettings = { logPrompts: null, answerPermissions: null, notifyPermissions: null, aiPaused: null, language: undefined }
 let loading: Promise<void> | null = null
+let loaded = false
 const listeners = new Set<() => void>()
 
 function set(patch: Partial<ServerSettings>) {
@@ -51,28 +52,40 @@ function set(patch: Partial<ServerSettings>) {
 }
 
 /**
- * Fetch the settings once per page (later calls share the first fetch).
- * Silent when the server is down or older than a route: the value stays null
- * and its control stays hidden or disabled.
+ * Fetch the settings once per page (later calls share the in-flight fetch).
+ * If the server was not reachable yet, clears `loading` so a later WebSocket
+ * connect/snapshot can retry automatically.
  */
 export function loadServerSettings(): Promise<void> {
+  if (loaded) return Promise.resolve()
   if (loading) return loading
   const base = officeHttpBase()
+  let gotSettings = false
+  let gotCron = false
   // Why 2 s: the header must not hang on a server that is starting up
   const settings = fetch(`${base}/settings`, { signal: AbortSignal.timeout(2000), headers: officeAuthHeaders() })
     .then(r => (r.ok ? r.json() : null))
     .then(d => {
-      if (d && typeof d.logPrompts === 'string') set({ logPrompts: d.logPrompts })
-      if (d && typeof d.answerPermissions === 'boolean') set({ answerPermissions: d.answerPermissions })
-      if (d && typeof d.notifyPermissions === 'boolean') set({ notifyPermissions: d.notifyPermissions })
-      if (d && (typeof d.language === 'string' || d.language === null)) set({ language: d.language })
+      if (!d) return
+      gotSettings = true
+      if (typeof d.logPrompts === 'string') set({ logPrompts: d.logPrompts })
+      if (typeof d.answerPermissions === 'boolean') set({ answerPermissions: d.answerPermissions })
+      if (typeof d.notifyPermissions === 'boolean') set({ notifyPermissions: d.notifyPermissions })
+      if (typeof d.language === 'string' || d.language === null) set({ language: d.language })
     })
     .catch(() => {})
   const cron = fetch(`${base}/chat/cron-state`, { signal: AbortSignal.timeout(2000), headers: officeAuthHeaders() })
     .then(r => (r.ok ? r.json() : null))
-    .then(d => { if (d) set({ aiPaused: !!d.paused }) })
+    .then(d => {
+      if (!d) return
+      gotCron = true
+      set({ aiPaused: !!d.paused })
+    })
     .catch(() => {})
-  loading = Promise.all([settings, cron]).then(() => {})
+  loading = Promise.all([settings, cron]).then(() => {
+    if (gotSettings || gotCron) loaded = true
+    loading = null
+  })
   return loading
 }
 
@@ -142,9 +155,9 @@ export async function setAiPaused(paused: boolean): Promise<boolean> {
   }
 }
 
-/** The settings, re-rendering on every change. Starts the one-time load. */
-export function useServerSettings(): ServerSettings {
-  void loadServerSettings()
+/** The settings, re-rendering on every change. Starts the load unless disabled (e.g. ?sim). */
+export function useServerSettings(disabled = false): ServerSettings {
+  if (!disabled) void loadServerSettings()
   return useSyncExternalStore(
     cb => { listeners.add(cb); return () => listeners.delete(cb) },
     () => state,

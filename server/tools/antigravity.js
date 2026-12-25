@@ -15,6 +15,7 @@ export const label = 'Antigravity'
 const MAX_TRACKED = 256
 const lastPrompts = new Map()
 const openSubagents = new Map()
+const openMcpCalls = new Map()
 
 function remember(map, key, val) {
   if (!map.has(key) && map.size >= MAX_TRACKED) map.delete(map.keys().next().value)
@@ -101,6 +102,7 @@ export function translate(p, event) {
       case 'SessionStart':
         lastPrompts.delete(sid)
         openSubagents.delete(sid)
+        openMcpCalls.delete(sid)
         return [out('session_started', { source: 'startup', model: short(p.modelName, 80) })]
 
       case 'PreInvocation': {
@@ -118,8 +120,14 @@ export function translate(p, event) {
       case 'PreToolUse': {
         if (tool === 'call_mcp_tool') {
           const server = short(args.ServerName, 80)
-          const mcpTool = short(args.ToolName, 80)
-          if (server) return [out('mcp_call', { server, tool: mcpTool || 'tool' })]
+          const mcpTool = short(args.ToolName, 80) || 'tool'
+          if (server) {
+            const mcpKey = short(p.toolCall?.id, 60) || `${server}:${mcpTool}`
+            const tracked = openMcpCalls.get(sid) ?? new Set()
+            tracked.add(mcpKey)
+            remember(openMcpCalls, sid, tracked)
+            return [out('mcp_call', { server, tool: mcpTool })]
+          }
         }
         if (tool === 'invoke_subagent') {
           const subId = `antigravity:${short(p.toolCall?.id, 60) || `step-${p.stepIdx ?? Date.now()}`}`
@@ -149,7 +157,15 @@ export function translate(p, event) {
         const error = short(p.error, 120)
         if (tool === 'call_mcp_tool') {
           const server = short(args.ServerName, 80)
-          if (server) return [out('mcp_done', { server, tool: short(args.ToolName, 80) || 'tool' })]
+          const mcpTool = short(args.ToolName, 80) || 'tool'
+          if (server) {
+            const mcpKey = short(p.toolCall?.id, 60) || `${server}:${mcpTool}`
+            // Antigravity does not register PreToolUse by default, so emit mcp_call before mcp_done when PreToolUse was skipped
+            const hadPre = openMcpCalls.get(sid)?.delete(mcpKey) === true
+            return hadPre
+              ? [out('mcp_done', { server, tool: mcpTool })]
+              : [out('mcp_call', { server, tool: mcpTool }), out('mcp_done', { server, tool: mcpTool })]
+          }
         }
         if (tool === 'invoke_subagent') {
           const subId = `antigravity:${short(p.toolCall?.id, 60) || `step-${p.stepIdx ?? Date.now()}`}`
@@ -196,11 +212,14 @@ export function translate(p, event) {
       case 'Stop': {
         lastPrompts.delete(sid)
         const events = []
-        if (p.fullyIdle === true && openSubagents.has(sid)) {
-          for (const agentId of openSubagents.get(sid)) {
-            events.push(out('agent_completed', { agentId, result: 'done' }))
+        if (p.fullyIdle === true) {
+          openMcpCalls.delete(sid)
+          if (openSubagents.has(sid)) {
+            for (const agentId of openSubagents.get(sid)) {
+              events.push(out('agent_completed', { agentId, result: 'done' }))
+            }
+            openSubagents.delete(sid)
           }
-          openSubagents.delete(sid)
         }
         if (short(p.error)) {
           events.push(out('session_error', { error: 'agy_error', detail: short(p.error) }))

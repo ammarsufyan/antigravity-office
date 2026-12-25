@@ -29,6 +29,7 @@ import {
   type PermissionAction, type PermissionCardState, type PermissionDecision,
 } from '../permissions'
 import { playNeedsYou } from '../sounds'
+import { shortSessionId } from '../mainState'
 import { useT } from '../i18n'
 
 interface PermissionCardsProps {
@@ -54,6 +55,8 @@ const PermissionCards: React.FC<PermissionCardsProps> = ({ cards, dispatch, read
   // the two make one sound (src/sounds.ts CUE_COOLDOWN_MS)
   const rungRef = useRef<Set<string>>(new Set())
   useEffect(() => {
+    const activeIds = new Set(cards.map(c => c.id))
+    for (const id of rungRef.current) if (!activeIds.has(id)) rungRef.current.delete(id)
     for (const card of cards) {
       if (card.resolved || rungRef.current.has(card.id)) continue
       rungRef.current.add(card.id)
@@ -111,7 +114,7 @@ const PermissionCards: React.FC<PermissionCardsProps> = ({ cards, dispatch, read
         const total = Math.max(1, card.deadline - card.createdAt)
         const left = Math.max(0, Math.min(1, (card.deadline - now) / total))
         const secondsLeft = Math.max(0, Math.ceil((card.deadline - now) / 1000))
-        const where = [card.project ?? card.sessionId.slice(0, 8), card.sessionTitle].filter(Boolean).join(' · ')
+        const where = [card.project ?? shortSessionId(card.sessionId), card.sessionTitle].filter(Boolean).join(' · ')
         const busy = !!card.sent || !!card.resolved
         return (
           <div

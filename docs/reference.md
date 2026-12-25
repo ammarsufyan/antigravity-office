@@ -1,11 +1,11 @@
-# Claude Office — reference
+# Antigravity Office — Architecture & Upstream Reference
 
-Everything the [README](../README.md) leaves out: how the hooks work, every setting, the security model and the details behind each feature.
+> **Note:** For current **Antigravity Office** setup, pure Node.js commands (`npm run install-antigravity`, `npm run start:antigravity`, `npm run chat-watcher`, `npm run doctor`, `cli/agent-office.mjs`), and native Antigravity hooks (`hooks/antigravity-relay.mjs`, `plugin.json`, `hooks.json`), see [README.md](../README.md).
+>
+> The detailed sections below are preserved from the upstream [W17ant/Claude-Office](https://github.com/W17ant/Claude-Office) reference and document the shared server internals, security model, rooms, seasons, phone/LAN modes, meters, incident mode, and A2A protocol. Legacy Claude Code shell scripts (`agent-tracker.sh`, `status-line.sh`, `start-office.sh`, `stop-office.sh`) are not shipped in Antigravity Office.
 
-- [Connect Claude Code](#connect-claude-code)
+- [Connect Antigravity (Quick Start)](../README.md#quick-start)
 - [Platform support](#platform-support)
-- [The start/stop scripts](#the-startstop-scripts)
-- [Run it with npx](#run-it-with-npx)
 - [Running tests](#running-tests)
 - [Auto-permissions](#auto-permissions)
 - [Payroll, electricity and memory](#payroll-electricity-and-memory)

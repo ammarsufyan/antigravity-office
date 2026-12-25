@@ -21,7 +21,7 @@
  *   - installing twice changes nothing.
  */
 
-import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -103,7 +103,7 @@ function backupOnce(file, original) {
 function relayCommand(hooksDir, event) {
   // Normalize Windows backslashes to forward slashes so JSON shell commands stay valid cross-platform
   const relay = join(hooksDir, AGY_RELAY).replace(/\\/g, '/')
-  if (/["$`\n]/.test(relay)) throw new Error(`The hooks folder path ${hooksDir} has a character a hook command cannot carry (" $ \` or a newline)`)
+  if (/["$`%\r\n]/.test(relay)) throw new Error(`The hooks folder path ${hooksDir} has a character a hook command cannot carry (" $ \` % or a newline)`)
   return `node "${relay}"${event ? ` ${event}` : ''}`
 }
 
@@ -256,5 +256,11 @@ export function main(argv, { out = process.stdout, err = process.stderr, home = 
 }
 
 let isMain = false
-try { isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] } catch {}
+try {
+  if (process.argv[1]) {
+    const a = realpathSync(fileURLToPath(import.meta.url))
+    const b = realpathSync(process.argv[1])
+    isMain = process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+  }
+} catch {}
 if (isMain) process.exit(main(process.argv.slice(2)))

@@ -10,7 +10,7 @@
  * Prints each problem, or "<code>: ok", and exits 1 if anything is wrong.
  * A missing key is not a problem (English shows instead); a wrong one is.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, basename, extname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flatten, isEnglishOnly } from '../shared/i18n.js'
@@ -205,7 +205,15 @@ export function findCodeKeys(rootDir) {
 
 // --- CLI ---------------------------------------------------------------------
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+let isMain = false
+try {
+  if (process.argv[1]) {
+    const a = realpathSync(fileURLToPath(import.meta.url))
+    const b = realpathSync(process.argv[1])
+    isMain = process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+  }
+} catch {}
+if (isMain) {
   const dir = fileURLToPath(new URL('../locales/', import.meta.url))
   const en = JSON.parse(readFileSync(join(dir, 'en.json'), 'utf8'))
   const only = process.argv[2]

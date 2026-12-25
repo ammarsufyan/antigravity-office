@@ -143,7 +143,7 @@ describe('openDownload: https, GitHub hosts only, every redirect checked', () =>
       await expect(m.fetchText(`https://${RELEASE}/v1.2.0/${name}`, { ...opts, maxBytes: 100 })).rejects.toThrow('outside GitHub')
     }
     // Only the first hop of each was ever requested
-    expect(seen.filter((url) => !url.includes('github.com/W17ant'))).toEqual([])
+    expect(seen.filter((url) => !url.includes('github.com/ammarsufyan/Antigravity-Office'))).toEqual([])
     expect(await m.fetchText(`https://${RELEASE}/v1.2.0/relative.zip`, { ...opts, maxBytes: 100 })).toBe('moved')
   })
 
@@ -181,7 +181,7 @@ describe('fetchText and downloadFile: the size cap', () => {
     const dest = join(scratch(), 'update.zip')
     expect(await m.downloadFile(`https://${RELEASE}/v1.2.0/a.zip`, dest, { ...opts, maxBytes: 70_000 })).toBe(70_000)
     expect(readFileSync(dest).equals(data)).toBe(true)
-    expect(statSync(dest).mode & 0o077).toBe(0)
+    if (process.platform !== 'win32') expect(statSync(dest).mode & 0o077).toBe(0)
     expect(await m.sha512File(dest)).toBe(sha512(data))
   })
 
@@ -224,10 +224,10 @@ describe('cleanStaleStages', () => {
     const inUse = stage(`${p.STAGE_PREFIX}inUse1`, true)
     const otherName = stage('.agent-office-update-toolong1', true)
     const someoneElses = stage('Some Other.app', true)
-    // A symlink with a staging name is not followed
+    // A symlink (or NTFS junction on Windows) with a staging name is not followed
     const target = stage('precious', true)
     const link = join(parent, `${p.STAGE_PREFIX}link12`)
-    symlinkSync(target, link)
+    symlinkSync(target, link, process.platform === 'win32' ? 'junction' : undefined)
 
     expect(m.cleanStaleStages(parent, { keep: inUse })).toEqual([stale])
     for (const kept of [fresh, inUse, otherName, someoneElses, target, link]) expect(existsSync(kept), kept).toBe(true)

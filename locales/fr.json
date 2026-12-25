@@ -54,9 +54,9 @@
         "readOnly": "Page en lecture seule : elle n'a pas de token du bureau, donc le serveur refuserait toute modification. Ouvre le lien donné par npm run open pour les changer.",
         "waiting": "Le serveur du bureau n'a pas encore répondu.",
         "answer": "Répondre aux permissions ici",
-        "answerTitle": "Les demandes de permission peuvent être réglées depuis une carte dans le bureau pendant que Claude attend",
+        "answerTitle": "Les demandes de permission peuvent être réglées depuis une carte dans le bureau pendant qu’Antigravity attend",
         "notify": "Notifier les attentes de permission",
-        "notifyTitle": "Une notification de bureau quand Claude commence à attendre une permission",
+        "notifyTitle": "Une notification de bureau quand Antigravity commence à attendre une permission",
         "logging": "Journal des prompts",
         "logOff": "Non",
         "logSummary": "Résumé",
@@ -66,7 +66,7 @@
         "hintFull": "Prompts et réponses jusqu'à 2000 caractères.",
         "rowsStay": "Les lignes déjà dans chat.db restent jusqu'à",
         "ai": "Moniteur de chat IA",
-        "aiTitle": "Le guetteur de chat qui permet à Claude de répondre dans #office-general",
+        "aiTitle": "Le guetteur de chat qui permet à Antigravity de répondre dans #office-general",
         "bossSprite": "Sprite du boss :",
         "bossSpriteIn": "dans",
         "bossSpriteWhen": "(lu au démarrage du serveur).",
@@ -102,35 +102,35 @@
         "model": "modèle {model}",
         "effort": " · effort {effort}",
         "over200k": " · plus de 200k",
-        "claudeCode": " · Claude Code {version}",
+        "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · session {id}",
-        "rateHead": "LIMITES D'USAGE (abonnement claude.ai)",
+        "rateHead": "LIMITES D'USAGE (abonnement)",
         "rate5h": "fenêtre de 5 heures utilisée à {percent} %",
         "rate7d": "fenêtre de 7 jours utilisée à {percent} %",
         "resets": " · remise à zéro {time}",
         "spendLimit": "plafond de dépenses utilisé à {percent} %"
       },
-      "clutter": "🗂️ Le bureau de Claude commence à déborder : {session} est à {percent} % de contexte",
-      "clutterEstimated": "🗂️ Le bureau de Claude commence à déborder : {session} est à {percent} % de contexte (estimé)",
+      "clutter": "🗂️ Le bureau d'Antigravity commence à déborder : {session} est à {percent} % de contexte",
+      "clutterEstimated": "🗂️ Le bureau d'Antigravity commence à déborder : {session} est à {percent} % de contexte (estimé)",
       "unnamedModel": "un modèle sans nom",
       "window": {
         "oneM": "fenêtre de {size} tokens : la session utilise la variante [1m] de {model}",
         "unknown": "fenêtre de {size} tokens supposée : {model} n'est pas dans la table des modèles du bureau, la mesure est donc approximative",
         "overflow": "fenêtre de {size} tokens supposée : plus de 200 000 sont utilisés, donc {model} tourne forcément en variante 1M (approximatif)",
-        "table": "fenêtre de {size} tokens pour {model} (table des modèles de Claude Code)"
+        "table": "fenêtre de {size} tokens pour {model} (table des modèles)"
       },
       "estimate": {
         "estSuffix": " · est.",
         "compacted": "compacté : la fenêtre vient d'être vidée ; la prochaine réponse du transcript remplira le compteur",
-        "fromTranscript": "estimé d'après le transcript de la session (l'usage de la dernière réponse), car aucune status line n'est enregistrée pour cette session",
+        "fromTranscript": "estimé d'après le transcript de la session (l'usage de la dernière réponse)",
         "needsBoth": "salaires et électricité nécessitent la status line : {command}"
       },
       "needs": {
-        "payrollHead": "SALAIRES nécessite la status line : Claude Code ne communique le coût qu'à sa commande statusLine",
-        "electricityHead": "ÉLECTRICITÉ nécessite la status line : Claude Code ne communique les tokens par minute qu'à sa commande statusLine",
-        "none_one": "aucune status line n'est enregistrée pour cette session (installation par plugin ou claude -p) ; la MÉMOIRE est estimée d'après le transcript",
-        "none_other": "aucune status line n'est enregistrée pour ces {count} sessions (installation par plugin ou claude -p) ; la MÉMOIRE est estimée d'après le transcript",
-        "register": "enregistre-la avec : {command} (depuis le checkout de Claude-Office)"
+        "payrollHead": "SALAIRES nécessite des mises à jour de statut : les hooks passifs ne communiquent pas le coût",
+        "electricityHead": "ÉLECTRICITÉ nécessite des mises à jour de statut : les hooks passifs ne communiquent pas les tokens par minute",
+        "none_one": "la MÉMOIRE est estimée d'après le transcript de session Antigravity",
+        "none_other": "la MÉMOIRE est estimée d'après les {count} transcripts de session Antigravity",
+        "register": "configure les hooks avec : {command} (depuis le checkout Antigravity-Office)"
       }
     },
     "rooms": {
@@ -243,8 +243,8 @@
         "start": "Lance-le depuis le checkout : {command}  (ou {alt})",
         "hooksSeen_one": "Hooks : {count} événement depuis le démarrage du serveur, le dernier {ago}",
         "hooksSeen_other": "Hooks : {count} événements depuis le démarrage du serveur, le dernier {ago}",
-        "hooksWaiting": "Hooks : rien pour l'instant ; ils se déclenchent quand Claude Code lance un outil",
-        "hooksMissing": "Hooks : rien depuis {span}. Si Claude Code lance des outils et que rien n'apparaît, les hooks ne sont pas installés : {command}",
+        "hooksWaiting": "Hooks : rien pour l'instant ; ils se déclenchent quand Antigravity lance un outil",
+        "hooksMissing": "Hooks : rien depuis {span}. Si Antigravity lance des outils et que rien n'apparaît, les hooks ne sont pas installés : {command}",
         "counts": "Sessions : {sessions} · agents : {agents} · clients : {clients}",
         "notHooked_one": "Sans hooks : {names}. Lance {command} pour voir ce qu'elle fait",
         "notHooked_other": "Sans hooks : {names}. Lance {command} pour voir ce qu'elles font",
@@ -272,9 +272,9 @@
       "hoursMinutes": "{hours} h {minutes} min"
     },
     "sessions": {
-      "notHookedHint": "Sans hooks : lance `npm run install-hooks` (ou /plugin install agent-office) pour voir ce qu'elle fait",
+      "notHookedHint": "Sans hooks : lance `npm run install-antigravity` pour voir ce qu'elle fait",
       "notHooked": "sans hooks",
-      "ariaLabel": "Sessions Claude Code",
+      "ariaLabel": "Sessions Antigravity",
       "workers_one": "{count} employé",
       "workers_other": "{count} employés",
       "tip": {
@@ -283,8 +283,8 @@
         "cwd": "cwd : {cwd}",
         "model": "modèle : {model}",
         "started": "démarrée : {source}",
-        "registry": "claude : {status} (registre)",
-        "claude": "claude : {state}",
+        "registry": "agent : {status} (registre)",
+        "claude": "agent : {state}",
         "pid": "pid {pid}",
         "workers": "employés : {count} ({working} au travail)",
         "ended": "terminée",
@@ -473,11 +473,11 @@
       "on": "oui",
       "off": "non",
       "answerHere": "Répondre ici : {state}",
-      "answerOnTitle": "Les demandes de permission peuvent être réglées depuis le bureau (une carte apparaît pendant que Claude attend) : clique pour désactiver",
+      "answerOnTitle": "Les demandes de permission peuvent être réglées depuis le bureau (une carte apparaît pendant qu'Antigravity attend) : clique pour désactiver",
       "answerOffTitle": "Les demandes de permission se règlent uniquement dans le terminal : clique pour laisser le bureau y répondre",
       "notify": "Notifier : {state}",
-      "notifyOnTitle": "Une notification de bureau (projet et outil seulement) quand Claude commence à attendre une permission : clique pour désactiver",
-      "notifyOffTitle": "Pas de notification de bureau quand Claude attend une permission : clique pour activer",
+      "notifyOnTitle": "Une notification de bureau (projet et outil seulement) quand Antigravity commence à attendre une permission : clique pour désactiver",
+      "notifyOffTitle": "Pas de notification de bureau quand Antigravity attend une permission : clique pour activer",
       "removeReaction": "Clique pour retirer",
       "seen": "Vu",
       "seenAlt": "vu",
@@ -511,7 +511,7 @@
       },
       "offline": "Non connecté. Le bureau est peut-être arrêté, ou ce lien a été remplacé :",
       "offlineAfter": "affiche le lien actuel.",
-      "metersEmpty": "Aucune session ne s'est encore manifestée. Salaires, électricité et mémoire apparaissent ici dès que Claude Code travaille.",
+      "metersEmpty": "Aucune session ne s'est encore manifestée. Salaires, électricité et mémoire apparaissent ici dès qu'Antigravity travaille.",
       "tabsAria": "Panneaux du bureau"
     },
     "viewer": {
@@ -570,7 +570,7 @@
       "ariaNamed": "{name} : inspecteur",
       "close": "Fermer",
       "closeTitle": "Fermer (Esc)",
-      "roleMain": "session claude",
+      "roleMain": "agent de session",
       "tookTitle": "le temps que ça a pris",
       "forTitle": "depuis combien de temps il est dessus",
       "took": "a pris {elapsed}",
@@ -578,7 +578,7 @@
       "isBoss": "C'est toi.",
       "task": "Tâche",
       "noTask": "pas de texte de tâche",
-      "notHooked": "sans hooks : connu seulement par le registre des sessions de Claude Code, il n'y a donc pas encore de tour à afficher",
+      "notHooked": "sans hooks : aucun événement de hook n'est encore arrivé pour cette session",
       "lastPrompt": "Dernier prompt",
       "lastReply": "Dernière réponse",
       "promptsHidden": "masqué : prompts désactivés",
@@ -630,14 +630,14 @@
       "sendingDeny": "envoi du refus…",
       "rememberNote": "Autoriser et retenir : {what}",
       "title": {
-        "use": "Claude veut utiliser {tool}",
-        "run": "Claude veut exécuter {what}",
-        "write": "Claude veut écrire {what}",
-        "edit": "Claude veut modifier {what}",
-        "read": "Claude veut lire {what}",
-        "fetch": "Claude veut récupérer {what}",
-        "search": "Claude veut chercher {what}",
-        "findFiles": "Claude veut trouver des fichiers {what}"
+        "use": "Antigravity veut utiliser {tool}",
+        "run": "Antigravity veut exécuter {what}",
+        "write": "Antigravity veut écrire {what}",
+        "edit": "Antigravity veut modifier {what}",
+        "read": "Antigravity veut lire {what}",
+        "fetch": "Antigravity veut récupérer {what}",
+        "search": "Antigravity veut chercher {what}",
+        "findFiles": "Antigravity veut trouver des fichiers {what}"
       },
       "remember": {
         "nothing": "Rien à retenir",
@@ -1118,68 +1118,6 @@
             "c'est l'heure du pigeon voyageur"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "t'as vu la nouvelle PR ?",
-            "celle de 2000 lignes ? ouais...",
-            "et sans tests en plus",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "qui a pushé directement sur main ?",
-            "c'est pas moi",
-            "git blame dit le contraire",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "tabulations ou espaces ?",
-            "espaces, évidemment",
-            "bloqué et signalé"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "cette réunion aurait pu être un message Slack",
-            "ce message Slack aurait pu être un silence"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "on devrait tout réécrire en Rust",
-            "tu dis ça toutes les semaines",
-            "et j'ai raison toutes les semaines"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "j'ai trouvé un TODO de 2019",
-            "il dit quoi",
-            "« à corriger plus tard »",
-            "plus tard, c'est maintenant",
-            "non. plus tard, c'est plus tard."
-          ]
-        },
-        "ai": {
-          "lines": [
-            "l'IA a mieux codé que moi aujourd'hui",
-            "la barre était basse, faut dire",
-            "méchant mais juste"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "t'as fait quoi hier ?",
-            "j'ai enquêté sur un problème complexe",
-            "tu veux dire que t'as googlé pendant 6 heures",
-            "je préfère « recherche »"
-          ]
-        }
       }
     }
   },
@@ -1210,7 +1148,7 @@
       "dropped_other": "🗑️ {count} prompts en file pour {name} ont été abandonnés : {why}",
       "sessionEnded": "la session s'est terminée",
       "ambiguous": "🤔 {mention} correspond à {count} sessions : {names}. Utilise plutôt l'id de session.",
-      "notTrusted": "🔒 Seule la page du bureau sur ce Mac peut mettre un prompt en file pour {name} (pas le téléphone, ni une page passant par un proxy, ni une page sans le lien du bureau)",
+      "notTrusted": "🔒 Seule la page du bureau sur cet ordinateur peut mettre un prompt en file pour {name} (pas le téléphone, ni une page passant par un proxy, ni une page sans le lien du bureau)",
       "noHooks": "🔌 {name} n'a pas les hooks du bureau, donc rien ne livrerait le prompt : lance {command} et redémarre cette session",
       "tooLong": "il fait {length} caractères, la limite est de {limit}",
       "full": "{count} prompts l'attendent déjà",
@@ -1252,7 +1190,7 @@
       "signOff": "Beau boulot, l'équipe."
     },
     "notify": {
-      "title": "Claude a besoin de toi",
+      "title": "Antigravity a besoin de toi",
       "message": "{project} · {tool} {phrase}",
       "bash": "veut exécuter une commande",
       "write": "veut écrire un fichier",

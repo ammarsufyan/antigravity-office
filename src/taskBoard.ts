@@ -15,6 +15,7 @@
 
 import { useSyncExternalStore } from 'react'
 import type { OfficeEvent, SessionInfo } from './types'
+import { shortSessionId } from './mainState'
 import { t } from './i18n'
 
 export type TaskStatus = 'pending' | 'in_progress' | 'completed'
@@ -264,7 +265,7 @@ export function boardLabel(board: TaskBoardInfo, sessions: SessionInfo[] = [], i
   const session = sessions.find(s => s.id === board.sessionId)
   const name = board.team
     ? `👥 ${clip(board.team.name, 22)}`
-    : clip(session?.title || session?.project || board.project || session?.registry?.name || board.sessionId.slice(0, 8), 24)
+    : clip(session?.title || session?.project || board.project || session?.registry?.name || shortSessionId(board.sessionId), 24)
   return total > 1 ? `${name} ${index + 1}/${total}` : name
 }
 

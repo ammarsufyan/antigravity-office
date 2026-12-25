@@ -56,9 +56,9 @@
         "readOnly": "唯讀頁面：沒有辦公室 token，伺服器會拒絕變更。請開啟 npm run open 提供的連結來變更這些設定。",
         "waiting": "辦公室伺服器尚未回應。",
         "answer": "在這裡回應權限請求",
-        "answerTitle": "Claude 等待時，可以在辦公室裡的卡片上回應權限對話框",
+        "answerTitle": "Antigravity 等待時，可以在辦公室裡的卡片上回應權限對話框",
         "notify": "權限等待時通知",
-        "notifyTitle": "Claude 開始等待權限時，跳出桌面通知",
+        "notifyTitle": "Antigravity 開始等待權限時，跳出桌面通知",
         "logging": "提示記錄",
         "logOff": "關",
         "logSummary": "摘要",
@@ -68,7 +68,7 @@
         "hintFull": "提示與回覆，最多 2000 個字元。",
         "rowsStay": "chat.db 裡已有的紀錄會保留到執行",
         "ai": "AI 聊天監控",
-        "aiTitle": "讓 Claude 回覆 #office-general 的聊天監控程式",
+        "aiTitle": "讓 Antigravity 回覆 #office-general 的聊天監控程式",
         "bossSprite": "老闆角色圖：",
         "bossSpriteIn": "位於",
         "bossSpriteWhen": "（伺服器啟動時讀取）。",
@@ -101,34 +101,34 @@
         "model": "模型 {model}",
         "effort": " · effort {effort}",
         "over200k": " · 超過 200k",
-        "claudeCode": " · Claude Code {version}",
+        "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · session {id}",
-        "rateHead": "用量限制（claude.ai 訂閱）",
+        "rateHead": "用量限制（訂閱）",
         "rate5h": "5 小時區間已用 {percent}%",
         "rate7d": "7 天區間已用 {percent}%",
         "resets": " · 重置時間 {time}",
         "spendLimit": "花費額度已用 {percent}%"
       },
-      "clutter": "🗂️ Claude 的桌面有點亂了 — {session} 上下文已達 {percent}%",
-      "clutterEstimated": "🗂️ Claude 的桌面有點亂了 — {session} 上下文已達 {percent}%（估算值）",
+      "clutter": "🗂️ Antigravity 的桌面有點亂了 — {session} 上下文已達 {percent}%",
+      "clutterEstimated": "🗂️ Antigravity 的桌面有點亂了 — {session} 上下文已達 {percent}%（估算值）",
       "unnamedModel": "未命名的模型",
       "window": {
         "oneM": "視窗 {size} tokens：此 session 執行 {model} 的 [1m] 版本",
         "unknown": "視窗假設為 {size} tokens：{model} 不在辦公室的模型對照表中，數值僅為近似值",
         "overflow": "視窗假設為 {size} tokens：使用量超過 200,000，{model} 必定執行其 1M 版本（近似值）",
-        "table": "視窗 {size} tokens，對應 {model}（Claude Code 的模型對照表）"
+        "table": "視窗 {size} tokens，對應 {model}（模型對照表）"
       },
       "estimate": {
         "estSuffix": " · 估算",
         "compacted": "已壓縮：視窗剛被清空，逐字稿中下一則回覆會重新填滿儀表",
-        "fromTranscript": "此 session 未註冊 status line，因此由逐字稿（最後一則回覆的用量）估算",
+        "fromTranscript": "由逐字稿（最後一則回覆的用量）估算",
         "needsBoth": "薪資與電力需要 status line：{command}"
       },
       "needs": {
-        "payrollHead": "薪資需要 status line — Claude Code 只會把花費回報給 statusLine 指令",
-        "electricityHead": "電力需要 status line — Claude Code 只會把每分鐘 tokens 回報給 statusLine 指令",
-        "none_other": "這 {count} 個 session 未註冊 status line（外掛安裝或 claude -p）；記憶體為逐字稿估算值",
-        "register": "註冊方式：{command}（在 Claude-Office 專案目錄中執行）"
+        "payrollHead": "薪資需要狀態更新 — 被動 hooks 不會回報花費",
+        "electricityHead": "電力需要狀態更新 — 被動 hooks 不會回報每分鐘 tokens",
+        "none_other": "記憶體由 {count} 個 Antigravity session 逐字稿估算",
+        "register": "設定 hooks：{command}（在 Antigravity-Office 專案目錄中執行）"
       }
     },
     "rooms": {
@@ -237,8 +237,8 @@
         "offline": "辦公室伺服器 {url}：無法連線",
         "start": "請在專案目錄啟動：{command}（或 {alt}）",
         "hooksSeen_other": "Hooks：伺服器啟動後共 {count} 個事件，最近一次 {ago}",
-        "hooksWaiting": "Hooks：尚無紀錄 — Claude Code 執行工具時就會觸發",
-        "hooksMissing": "Hooks：{span} 內沒有紀錄。若 Claude Code 正在執行工具卻毫無反應，表示尚未安裝 hooks：{command}",
+        "hooksWaiting": "Hooks：尚無紀錄 — Antigravity 執行工具時就會觸發",
+        "hooksMissing": "Hooks：{span} 內沒有紀錄。若 Antigravity 正在執行工具卻毫無反應，表示尚未安裝 hooks：{command}",
         "counts": "Sessions：{sessions} · 代理人：{agents} · 用戶端：{clients}",
         "notHooked_other": "未掛接：{names} — 執行 {command} 即可看到它們在做什麼",
         "waitingOnYou": "等待你回應：",
@@ -265,9 +265,9 @@
       "hoursMinutes": "{hours} 小時 {minutes} 分"
     },
     "sessions": {
-      "notHookedHint": "未掛接 — 執行 `npm run install-hooks`（或 /plugin install agent-office）即可看到它在做什麼",
+      "notHookedHint": "未掛接 — 執行 `npm run install-antigravity` 即可看到它在做什麼",
       "notHooked": "未掛接",
-      "ariaLabel": "Claude Code sessions",
+      "ariaLabel": "Antigravity sessions",
       "workers_other": "{count} 名員工",
       "tip": {
         "tool": "工具：{tool}",
@@ -275,8 +275,8 @@
         "cwd": "工作目錄：{cwd}",
         "model": "模型：{model}",
         "started": "啟動方式：{source}",
-        "registry": "claude：{status}（登錄表）",
-        "claude": "claude：{state}",
+        "registry": "代理：{status}（登錄表）",
+        "claude": "代理：{state}",
         "pid": "pid {pid}",
         "workers": "員工：{count}（{working} 名工作中）",
         "ended": "已結束",
@@ -461,11 +461,11 @@
       "on": "開",
       "off": "關",
       "answerHere": "在此回應：{state}",
-      "answerOnTitle": "權限對話框可以在辦公室回應（Claude 等待時會出現卡片） — 點擊關閉",
+      "answerOnTitle": "權限對話框可以在辦公室回應（Antigravity 等待時會出現卡片） — 點擊關閉",
       "answerOffTitle": "權限對話框只能在終端機回應 — 點擊讓辦公室也能回應",
       "notify": "通知：{state}",
-      "notifyOnTitle": "Claude 開始等待權限時跳出桌面通知（只顯示專案與工具） — 點擊關閉",
-      "notifyOffTitle": "Claude 等待權限時不跳出桌面通知 — 點擊開啟",
+      "notifyOnTitle": "Antigravity 開始等待權限時跳出桌面通知（只顯示專案與工具） — 點擊關閉",
+      "notifyOffTitle": "Antigravity 等待權限時不跳出桌面通知 — 點擊開啟",
       "removeReaction": "點擊移除",
       "seen": "已讀",
       "seenAlt": "已讀",
@@ -499,7 +499,7 @@
       },
       "offline": "未連線。辦公室可能已停止，或這個連結已被更換：",
       "offlineAfter": "會印出目前的連結。",
-      "metersEmpty": "還沒有 session 回報。Claude Code 開始工作後，薪資、電力與記憶體就會顯示在這裡。",
+      "metersEmpty": "還沒有 session 回報。Antigravity 開始工作後，薪資、電力與記憶體就會顯示在這裡。",
       "tabsAria": "辦公室面板"
     },
     "viewer": {
@@ -556,7 +556,7 @@
       "ariaNamed": "{name} — 檢視器",
       "close": "關閉",
       "closeTitle": "關閉 (Esc)",
-      "roleMain": "session claude",
+      "roleMain": "session 代理",
       "tookTitle": "耗費的時間",
       "forTitle": "已經持續的時間",
       "took": "耗時 {elapsed}",
@@ -564,7 +564,7 @@
       "isBoss": "那就是你。",
       "task": "任務",
       "noTask": "沒有任務說明",
-      "notHooked": "未掛接：僅從 Claude Code 的 session 登錄表得知，目前還沒有回合可以顯示",
+      "notHooked": "未掛接：這個 session 尚未收到 hook 事件",
       "lastPrompt": "上一則提示",
       "lastReply": "上一則回覆",
       "promptsHidden": "已隱藏：提示記錄已關閉",
@@ -613,14 +613,14 @@
       "sendingDeny": "傳送拒絕中…",
       "rememberNote": "允許並記住：{what}",
       "title": {
-        "use": "Claude 想要使用 {tool}",
-        "run": "Claude 想要執行 {what}",
-        "write": "Claude 想要寫入 {what}",
-        "edit": "Claude 想要編輯 {what}",
-        "read": "Claude 想要讀取 {what}",
-        "fetch": "Claude 想要擷取 {what}",
-        "search": "Claude 想要搜尋 {what}",
-        "findFiles": "Claude 想要尋找檔案 {what}"
+        "use": "Antigravity 想要使用 {tool}",
+        "run": "Antigravity 想要執行 {what}",
+        "write": "Antigravity 想要寫入 {what}",
+        "edit": "Antigravity 想要編輯 {what}",
+        "read": "Antigravity 想要讀取 {what}",
+        "fetch": "Antigravity 想要擷取 {what}",
+        "search": "Antigravity 想要搜尋 {what}",
+        "findFiles": "Antigravity 想要尋找檔案 {what}"
       },
       "remember": {
         "nothing": "沒有需要記住的設定",
@@ -1100,68 +1100,6 @@
             "該用飛鴿傳書了"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "你看過新的 PR 了嗎？",
-            "那個 2000 行的？看了...",
-            "而且沒有測試",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "誰直接 push 到 main？",
-            "不是我",
-            "git blame 可不是這麼說的",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "tab 還是空格？",
-            "當然是空格",
-            "已封鎖並檢舉"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "這個會議發一則 Slack 訊息就能解決",
-            "這則 Slack 訊息其實可以不用發"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "我們應該用 Rust 重寫",
-            "你每週都這樣說",
-            "而我每週都是對的"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "找到一個 2019 年的 TODO",
-            "上面寫什麼",
-            "「之後再修」",
-            "之後就是現在",
-            "不。之後就是之後。"
-          ]
-        },
-        "ai": {
-          "lines": [
-            "今天 AI 寫的程式比我好",
-            "老實說門檻不高",
-            "很失禮但沒說錯"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "你昨天做了什麼？",
-            "調查一個複雜的問題",
-            "你是說你 Google 了 6 個小時",
-            "我比較喜歡稱之為「研究」"
-          ]
-        }
       }
     }
   },
@@ -1191,7 +1129,7 @@
       "dropped_other": "🗑️ 排給 {name} 的 {count} 則提示已捨棄：{why}",
       "sessionEnded": "session 已結束",
       "ambiguous": "🤔 {mention} 符合 {count} 個 session：{names}。請改用 session id。",
-      "notTrusted": "🔒 只有這台 Mac 上的辦公室頁面能替 {name} 排入提示（手機、經過 proxy 的頁面或沒有辦公室連結的頁面都不行）",
+      "notTrusted": "🔒 只有這台電腦上的辦公室頁面能替 {name} 排入提示（手機、經過 proxy 的頁面或沒有辦公室連結的頁面都不行）",
       "noHooks": "🔌 {name} 沒有辦公室 hooks，提示無法送達：請執行 {command} 並重新啟動那個 session",
       "tooLong": "長度為 {length} 個字元，上限是 {limit}",
       "full": "已經有 {count} 則提示在等它",
@@ -1225,7 +1163,7 @@
       "signOff": "做得好，各位。"
     },
     "notify": {
-      "title": "Claude 需要你",
+      "title": "Antigravity 需要你",
       "message": "{project} · {tool} {phrase}",
       "bash": "想執行指令",
       "write": "想寫入檔案",

@@ -5,15 +5,32 @@
  */
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import Database from 'better-sqlite3'
+import { DatabaseSync } from 'node:sqlite'
 import request from 'supertest'
 import { createRecap, recapLine, isRecapDate, localDate, INCIDENT_QUIET_MS } from '../server/recap.js'
 import { loadOffice, postAuthed, postEvent, removeOffice, type Office } from './helpers'
 
+/** In-memory SQLite matching server/chat-db.js's built-in node:sqlite adapter (works with or without better-sqlite3). */
+function openMemoryDb() {
+  const raw = new DatabaseSync(':memory:')
+  const plain = (row: unknown) => (row && typeof row === 'object' ? { ...row } : row)
+  return {
+    exec: (sql: string) => raw.exec(sql),
+    prepare(sql: string) {
+      const stmt = raw.prepare(sql)
+      return {
+        run: (...args: any[]) => stmt.run(...args),
+        get: (...args: any[]) => plain(stmt.get(...args)),
+        all: (...args: any[]) => stmt.all(...args).map(plain),
+      }
+    },
+  }
+}
+
 /** A recap on a fresh in-memory db with a clock the test moves. */
 function freshRecap(start = new Date(2026, 10, 9, 12, 0, 0).getTime()) {
   const clock = { t: start }
-  const recap = createRecap(new Database(':memory:'), { now: () => clock.t })
+  const recap = createRecap(openMemoryDb() as any, { now: () => clock.t })
   return { recap, clock }
 }
 

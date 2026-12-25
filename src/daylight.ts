@@ -74,10 +74,3 @@ export function getPhaseLabel(phase: DayPhase): string {
     case 'dusk':      return t('ui.phase.dusk')
   }
 }
-
-/**
- * Is it currently "dark" (should show night background)?
- */
-export function isDark(phase: DayPhase): boolean {
-  return phase === 'night' || phase === 'dusk' || phase === 'dawn'
-}

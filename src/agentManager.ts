@@ -33,25 +33,6 @@ import { incidentAssetUrl } from './incidentAssets'
 // ---------------------------------------------------------------------------
 // Spot assignment
 // ---------------------------------------------------------------------------
-
-/**
- * Find the first desk spot not currently occupied by any agent.
- * Returns null if all desks are taken.
- */
-export function assignSpot(
-  agents: Agent[],
-  spots: AgentSpot[],
-): AgentSpot | null {
-  const deskSpots = spots.filter(s => s.type === 'desk')
-  const takenIds = new Set(agents.map(a => a.assignedSpotId).filter(Boolean))
-
-  for (const spot of deskSpots) {
-    if (!takenIds.has(spot.id)) return spot
-  }
-  return null
-}
-
-// ---------------------------------------------------------------------------
 // Movement / direction
 // ---------------------------------------------------------------------------
 
@@ -317,10 +298,6 @@ export function getEffect(
 // ---------------------------------------------------------------------------
 // Slack message helpers
 // ---------------------------------------------------------------------------
-
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)]
-}
 
 // Why: the chatter lives in the locale files, read through the theme module
 // (src/theme.ts), so Dunder Mifflin mode and the office's language both apply.

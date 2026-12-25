@@ -39,7 +39,7 @@ import { getPhoneSecret, onPhoneFullPage } from '../phoneSecret'
 import { officeAuthHeaders } from '../officeAuth'
 import { applyLanguage, firstRunLanguage } from '../i18n'
 import { setUiToken } from '../permissions'
-import { noteServerLanguage, setLanguage } from '../serverSettings'
+import { loadServerSettings, noteServerLanguage, setLanguage } from '../serverSettings'
 
 /**
  * The subprotocols for this attempt, read afresh: a phone-full page offers
@@ -160,6 +160,7 @@ function toSessionInfo(id: string, src: SessionPatch, prev?: SessionInfo): Sessi
   return {
     ...prev,
     id,
+    client:         src.client         ?? prev?.client,
     project:        src.project        ?? prev?.project,
     cwd:            src.cwd            ?? prev?.cwd,
     title:          src.title          ?? prev?.title,
@@ -208,6 +209,7 @@ export function useAgentSocket(options: AgentSocketOptions = {}): AgentSocketRes
   const stableTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const mountedRef     = useRef(true)
   const onEventRef     = useRef(onEvent)
+  const endedAtRef     = useRef<Map<string, number>>(new Map())
 
   const clearStableTimer = () => {
     if (stableTimerRef.current) {
@@ -257,8 +259,13 @@ export function useAgentSocket(options: AgentSocketOptions = {}): AgentSocketRes
   }, [])
 
   const dropSessionLater = useCallback((id: string) => {
+    const stamp = Date.now()
+    endedAtRef.current.set(id, stamp)
     setTimeout(() => {
       if (!mountedRef.current) return
+      // Ignore stale linger timers if the session resumed and later ended again
+      if (endedAtRef.current.get(id) !== stamp) return
+      endedAtRef.current.delete(id)
       // Only drop it if it is still ended (a resume brings the same id back)
       setSessions(prev => prev.filter(s => s.id !== id || s.state !== 'ended'))
     }, ENDED_SESSION_LINGER_MS)
@@ -269,6 +276,7 @@ export function useAgentSocket(options: AgentSocketOptions = {}): AgentSocketRes
     if (!id) return
     switch (msg.type) {
       case 'session_started':
+        endedAtRef.current.delete(id)
         upsertSession(id, { ...fullRecord(msg, id), state: 'active', reason: undefined })
         return
       case 'session_ended':
@@ -336,6 +344,8 @@ export function useAgentSocket(options: AgentSocketOptions = {}): AgentSocketRes
       // The session is healthy: the next drop starts the back-off from scratch
       retryCountRef.current = 0
       clearStableTimer()
+      // Retry loading server settings if the page opened before the server finished starting
+      if (!getViewerKey() && mayCarryOfficeToken(window.location)) void loadServerSettings()
       if (snap.mcpServers?.length) {
         setMcpServers(snap.mcpServers)
       }

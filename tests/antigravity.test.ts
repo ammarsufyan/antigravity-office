@@ -7,7 +7,9 @@
  *   - native plugin manifest (plugin.json + hooks.json)
  */
 
+import { EventEmitter } from 'node:events'
 import { spawn } from 'node:child_process'
+import { PassThrough } from 'node:stream'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createServer as createTcpServer } from 'node:net'
@@ -18,8 +20,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { listen, loadOffice, removeOffice, type Office } from './helpers'
 import { scanTranscript } from '../server/transcript.js'
 import { estimateMemory, lastUsage } from '../server/meterEstimate.js'
-import { buildAgyArgs, buildAgyStreamArgs, clampReply, routeMessage } from '../scripts/chat-ai-watcher.mjs'
+import { buildAgyArgs, buildAgyStreamArgs, clampReply, createAgySession, routeMessage } from '../scripts/chat-ai-watcher.mjs'
 import { parseWindowsCommandExe } from '../scripts/open-office.mjs'
+import { samePath, scriptPathIn } from '../scripts/doctor.mjs'
+import { shortSessionId } from '../src/mainState'
+import { createIncidentState, reduceIncident } from '../src/incident'
+import { initialOfficeState, mcpWorkerId, reduceOffice } from '../src/officeReducer'
+import { translateFor } from '../server/tools/index.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const RELAY = join(ROOT, 'hooks', 'antigravity-relay.mjs')
@@ -57,10 +64,19 @@ describe('Antigravity native plugin manifests', () => {
     expect(existsSync(RELAY)).toBe(true)
   })
 
-  it('extracts the Windows default browser executable from registry command strings', () => {
+  it('extracts the Windows default browser executable from registry command strings (expanding %VAR%)', () => {
     expect(parseWindowsCommandExe('"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --single-argument %1')).toBe('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe')
     expect(parseWindowsCommandExe('C:\\Browser\\app.exe %1')).toBe('C:\\Browser\\app.exe')
+    expect(parseWindowsCommandExe('"%ProgramFiles%\\Mozilla Firefox\\firefox.exe" -url %1', { ProgramFiles: 'C:\\Program Files' })).toBe('C:\\Program Files\\Mozilla Firefox\\firefox.exe')
     expect(parseWindowsCommandExe('')).toBeNull()
+  })
+
+  it('handles Windows paths and case-insensitive samePath in doctor helpers', () => {
+    expect(scriptPathIn('node "C:\\GitHub\\Antigravity-Office\\hooks\\antigravity-relay.mjs" Stop')).toBe('C:\\GitHub\\Antigravity-Office\\hooks\\antigravity-relay.mjs')
+    expect(samePath(RELAY, RELAY)).toBe(true)
+    if (process.platform === 'win32') {
+      expect(samePath(RELAY.toUpperCase(), RELAY.toLowerCase())).toBe(true)
+    }
   })
 })
 
@@ -99,7 +115,7 @@ describe('Antigravity transcript and memory meter', () => {
     expect(usage).toEqual({ tokens: 60_600, model: 'gemini-4-neon-high' })
   })
 
-  it('estimates MEMORY from PLANNER_RESPONSE against the 1M Gemini context window', () => {
+  it('estimates MEMORY from PLANNER_RESPONSE against the 1M Gemini context window (including Gemini 4 variants)', () => {
     const reading = lastUsage(lines)
     expect(reading).toEqual({ tokens: 60_600, input: 60_000, output: 600, model: 'gemini-4-neon-high' })
     expect(estimateMemory(reading)).toEqual({
@@ -108,6 +124,17 @@ describe('Antigravity transcript and memory meter', () => {
       modelId: 'gemini-4-neon-high',
       estimate: { tokens: 60_600, basis: 'model', approximate: false },
     })
+    for (const [id, label] of [
+      ['gemini-4-hydrogen-low', 'Gemini 4 Hydrogen'],
+      ['gemini-4-helium-high', 'Gemini 4 Helium'],
+      ['gemini-4-carbon-medium', 'Gemini 4 Carbon'],
+    ]) {
+      expect(estimateMemory({ tokens: 100_000, input: 99_000, output: 1000, model: id })).toMatchObject({
+        context: { used: 10, size: 1_000_000 },
+        model: label,
+        estimate: { basis: 'model', approximate: false },
+      })
+    }
   })
 })
 
@@ -243,10 +270,48 @@ describe('Antigravity end-to-end: relay -> server -> whiteboard, signals, subage
 })
 
 describe('chat-ai-watcher.mjs (agy -p)', () => {
-  it('routes specialist topics and defaults to Antigravity', () => {
+  it('routes specialist topics with word boundaries in English and defaults to Antigravity', () => {
     expect(routeMessage('there is a bug in login')).toEqual({ role: 'debugger', name: 'Debugger' })
     expect(routeMessage('please review this PR')).toEqual({ role: 'code-reviewer', name: 'Reviewer' })
     expect(routeMessage('good morning team')).toEqual({ role: 'assistant', name: 'Antigravity' })
+    // Substring false positives ("ai" in wait/email, "ui" in build, "pr" in project/pretty) must not misroute
+    expect(routeMessage('wait for it')).toEqual({ role: 'assistant', name: 'Antigravity' })
+    expect(routeMessage('please check email')).toEqual({ role: 'assistant', name: 'Antigravity' })
+    expect(routeMessage('build the app')).toEqual({ role: 'assistant', name: 'Antigravity' })
+    expect(routeMessage('pretty nice project')).toEqual({ role: 'assistant', name: 'Antigravity' })
+  })
+
+  it('ignores late close events from a replaced agy child process (no request abort or orphan race)', async () => {
+    const children: Array<EventEmitter & { stdin: PassThrough; stdout: PassThrough; stderr: PassThrough; killed: boolean; exitCode: number | null; kill: () => void }> = []
+    const fakeSpawn = () => {
+      const proc = Object.assign(new EventEmitter(), {
+        stdin: new PassThrough(),
+        stdout: new PassThrough(),
+        stderr: new PassThrough(),
+        killed: false,
+        exitCode: null as number | null,
+        kill() { this.killed = true },
+      })
+      children.push(proc)
+      return proc as any
+    }
+    const session = createAgySession('fake-agy', { timeoutMs: 25, spawnImpl: fakeSpawn })
+    // First turn times out and calls dropChild(), leaving old child's async 'close' pending
+    const first = await session.ask('turn 1')
+    expect(first.stderr).toContain('timed out')
+    const oldChild = children[0]
+    expect(oldChild.killed).toBe(true)
+
+    // Second turn spawns a fresh child before oldChild emits 'close'
+    const secondPromise = session.ask('turn 2')
+    const newChild = children[1]
+    newChild.stdout.write(JSON.stringify({ event: 'init' }) + '\n')
+    // Late close from oldChild must NOT abort turn 2 or clear newChild
+    oldChild.emit('close', 0)
+    await new Promise(r => setTimeout(r, 5))
+    newChild.stdout.write(JSON.stringify({ event: 'result', result: { response: 'fresh reply' } }) + '\n')
+    expect(await secondPromise).toEqual({ stdout: 'fresh reply', stderr: '' })
+    session.stop()
   })
 
   it('clamps replies and builds non-interactive agy -p flags', () => {
@@ -263,5 +328,50 @@ describe('chat-ai-watcher.mjs (agy -p)', () => {
     expect(buildAgyStreamArgs()).toEqual([
       '--model', 'gemini-4-hydrogen-low', '--disable-slash-commands', '--input-format', 'stream-json', '--output-format', 'stream-json', '-p=',
     ])
+  })
+})
+
+describe('Antigravity regression checks (MCP, incident dedup, sender, short IDs)', () => {
+  it('emits mcp_call + mcp_done on PostToolUse when PreToolUse was not registered', () => {
+    const events = translateFor('antigravity', {
+      conversationId: 'mcp-1',
+      cwd: '/work/demo',
+      toolCall: { id: 'tc-1', name: 'call_mcp_tool', args: { ServerName: 'github', ToolName: 'list_issues' } },
+    }, 'PostToolUse') as any[]
+    expect(events.map(e => e.type)).toEqual(['mcp_call', 'mcp_done'])
+    expect(events[0]).toMatchObject({ server: 'github', tool: 'list_issues' })
+  })
+
+  it('deduplicates failed run_command tool events against follow-up test_failed signals in incident mode', () => {
+    let s = createIncidentState()
+    s = reduceIncident(s, { type: 'failure', tool: 'run_command', sessionId: 'antigravity:s1', at: 1000 }).state
+    s = reduceIncident(s, { type: 'signal', kind: 'test_failed', sessionId: 'antigravity:s1', at: 1100 }).state
+    expect(s.failures).toHaveLength(1)
+    expect(s.failures[0].tool).toBe('test')
+    expect(s.variant).toBe('none')
+  })
+
+  it('keeps Antigravity sender name in officeReducer and releases stale MCP workers on mcp_done', () => {
+    const env = {
+      now: 10_000,
+      live: true,
+      openRooms: new Set(['main-office', 'corridor', 'server-room'] as const),
+      computePath: (_a: any, b: any) => [b],
+      random: () => 0,
+    }
+    const baseState = initialOfficeState([], 10_000)
+    const msgRes = reduceOffice(baseState, { type: 'chat_message', id: 1, sender: 'Antigravity', role: 'assistant', text: 'hello there', timestamp: 10_000 }, env)
+    expect(msgRes.effects.find(e => e.kind === 'msg')).toMatchObject({ sender: 'Antigravity', role: 'assistant' })
+
+    const called = reduceOffice(baseState, { type: 'mcp_call', server: 'github', tool: 'list', agentId: 'mcp-github-1', sessionId: 'antigravity:s1' }, env)
+    expect(called.state.agents.some(a => a.id === mcpWorkerId('github'))).toBe(true)
+    // Stale server cleanup includes transient agentId `mcp-github-1`, which must still schedule the worker to leave
+    const done = reduceOffice(called.state, { type: 'mcp_done', server: 'github', agentId: 'mcp-github-1', sessionId: 'antigravity:s1', reason: 'stale' } as any, env)
+    expect(done.effects).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'schedule', action: expect.objectContaining({ type: 'mcp_worker_leave', agentId: mcpWorkerId('github') }) })]))
+  })
+
+  it('strips antigravity: prefix when shortening session IDs', () => {
+    expect(shortSessionId('antigravity:550e8400-e29b-41d4')).toBe('550e8400')
+    expect(shortSessionId('8cf68f64-5433-40f7')).toBe('8cf68f64')
   })
 })

@@ -76,7 +76,7 @@ import { join, relative, resolve, sep, extname } from 'node:path'
 // desks and three plants: 49 WebP files, ~6.4 MB) took public/ to 68.4 MB.
 export const BUDGET_BYTES = 70_000_000
 
-const SOURCE_ROOTS = ['src', 'index.html', 'server', 'electron', 'hooks', 'commands']
+const SOURCE_ROOTS = ['src', 'index.html', 'server', 'electron', 'hooks']
 const SOURCE_EXT = new Set(['.ts', '.tsx', '.js', '.cjs', '.mjs', '.html', '.css', '.md', '.sh', '.json', '.py'])
 const ASSET_EXT = 'png|jpe?g|gif|webp|svg|ico|mp3|wav|ogg|woff2?|ttf'
 const DIRECTIONS = ['front-left', 'front-right', 'rear-left', 'rear-right']
@@ -100,7 +100,7 @@ const PLANNED = new Set([])
 
 /** Unreferenced on purpose: templates the README has people upload to draw a character. */
 const KEPT = new Map([
-  ['sprites/characters/Helper.png', 'sprite-sheet template (README, "Creating a custom sprite")'],
+  ['sprites/characters/Helper.png', 'sprite-sheet template (character setup)'],
   ['sprites/characters/TEMPLATE.png', 'sprite-sheet template (scripts/setup-character.md)'],
 ])
 

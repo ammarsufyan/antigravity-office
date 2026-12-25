@@ -39,7 +39,7 @@ export async function rotateToken({ env = process.env, force = false, out = proc
   const port = readPort(env, { warn: m => err.write(`${m}\n`) })
   const running = await serverAnswers(port)
   if (running && !force) {
-    err.write(`The office is running on port ${port} with the current token. Stop it first (bash scripts/stop-office.sh, Ctrl+C, or quit the desktop app), then run npm run rotate-token again.\n`)
+    err.write(`The office is running on port ${port} with the current token. Stop it first (node cli/agent-office.mjs stop, Ctrl+C, or quit the desktop app), then run npm run rotate-token again.\n`)
     return 1
   }
   rmSync(tokenFile, { force: true })

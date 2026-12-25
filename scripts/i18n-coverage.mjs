@@ -15,8 +15,8 @@
  * either way: an incomplete language is allowed, scripts/i18n-check.mjs is
  * what fails a PR.
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync, realpathSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { flatten, completeness, isTranslated, isEnglishOnly } from '../shared/i18n.js'
@@ -35,7 +35,7 @@ function gitEnAtLastCommit(dir) {
       const rev = execFileSync('git', ['log', '-1', '--format=%H', '--', join(dir, `${code}.json`)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
       if (!rev) return null
       const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-      const rel = join(dir, 'en.json').replace(top + '/', '')
+      const rel = relative(top, join(dir, 'en.json')).replace(/\\/g, '/')
       return execFileSync('git', ['show', `${rev}:${rel}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024 })
     } catch {
       return null
@@ -95,7 +95,15 @@ export function coverageRows(dir, enThen = gitEnAtLastCommit(dir)) {
 
 // --- CLI ---------------------------------------------------------------------
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+let isMain = false
+try {
+  if (process.argv[1]) {
+    const a = realpathSync(fileURLToPath(import.meta.url))
+    const b = realpathSync(process.argv[1])
+    isMain = process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+  }
+} catch {}
+if (isMain) {
   const dir = fileURLToPath(new URL('../locales/', import.meta.url))
   const rows = coverageRows(dir)
   const at = process.argv.indexOf('--keys')

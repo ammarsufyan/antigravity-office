@@ -160,7 +160,7 @@ describe('POST /chat @<session>: queuing a prompt', () => {
     expect(existsSync(join(office.server.PROMPT_QUEUE_DIR, SID))).toBe(false)
     const text = await openChat()
     expect(text).not.toContain('delete the database')
-    expect(text).toContain('Only the office page on this Mac can queue a prompt for alpha')
+    expect(text).toContain('Only the office page on this machine can queue a prompt for alpha')
   })
 
   it('with the UI token through a proxy (a forwarding header) or a wrong token: refused', async () => {

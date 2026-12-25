@@ -29,6 +29,7 @@
 
 import { createHmac, X509Certificate } from 'node:crypto'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import https from 'node:https'
 import net from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -640,15 +641,22 @@ describe('the full-mode listener', () => {
     expect(office.server.promptQueue.list(SID)).toEqual([])
     // The prompt text is not stored as a chat line either; the refusal is
     expect(await chatText()).not.toContain('run the deploy from the phone')
-    expect(await chatText()).toContain('Only the office page on this Mac')
+    expect(await chatText()).toContain('Only the office page on this machine')
   })
 
   it('refuses any other Host (421) or Origin (403), with the secret and for the static files alike', async () => {
+    // Use Node's https.request directly so setting Host to an IP literal does not make superagent pass an IP TLS servername (disallowed on Node 26+)
+    const httpsStatus = (path: string, headers: Record<string, string>) => new Promise<number>((resolve, reject) => {
+      const req = https.request({ host: '127.0.0.1', port: lan.port, path, method: 'GET', headers, rejectUnauthorized: false }, res => {
+        res.resume()
+        resolve(res.statusCode ?? 0)
+      })
+      req.on('error', reject)
+      req.end()
+    })
     for (const host of [`evil.example:${lan.port}`, '127.0.0.1', `127.0.0.1:${lan.port + 1}`, `localhost:${lan.port}`]) {
-      // Why disableTLSCerts: Node names the certificate check after the Host
-      // header, so a strict client would stop itself before the server could refuse
-      expect((await request(base).get('/config').disableTLSCerts().set('Host', host).set('Authorization', bearer(lan.secret))).status, host).toBe(421)
-      expect((await request(base).get('/').disableTLSCerts().set('Host', host)).status, host).toBe(421)
+      expect(await httpsStatus('/config', { Host: host, Authorization: bearer(lan.secret) }), host).toBe(421)
+      expect(await httpsStatus('/', { Host: host }), host).toBe(421)
     }
     for (const bad of ['null', 'https://evil.example', `http://127.0.0.1:${lan.port}`, `https://localhost:${lan.port}`, `https://127.0.0.1:${lan.port + 1}`, 'http://127.0.0.1:3334', 'http://localhost:3333']) {
       expect((await phone('get', '/config').set('Origin', bad)).status, bad).toBe(403)
@@ -748,8 +756,8 @@ describe('the full-mode listener', () => {
     // phone's socket opened first, so it may also hold a broadcast from before
     // the trusted page joined (a session_needs_you from an earlier test's
     // session, seen on CI); everything since must match
-    const streamed = (list: Message[]) => list.filter(m => m.type !== 'auth' && m.type !== 'snapshot').map(m => m.type)
-    await until(() => streamed(trusted.messages).length >= 6)
+    const streamed = (list: Message[]) => list.filter(m => m.type !== 'auth' && m.type !== 'snapshot' && m.type !== 'health').map(m => m.type)
+    await until(() => trusted.messages.some(m => m.type === 'chat_message' && String(m.text).includes('chat line')))
     const theirs = streamed(trusted.messages)
     expect(streamed(client.messages).slice(-theirs.length)).toEqual(theirs)
   })

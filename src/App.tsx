@@ -825,11 +825,12 @@ const App: React.FC = () => {
   // WebSocket connection
   // ---------------------------------------------------------------------------
 
+  const isAnyHelper = isHelperMode || isFitHelper
   const { sessions, trusted, connected, shareInteraction } = useAgentSocket({
     onEvent: handleEvent,
     // Why same-origin on the phone too: the phone secret may only go back to the listener that served the page
     url: isViewerMode || isPhoneFull ? sameOriginWsUrl() : officeWsUrl(),
-    disabled: isSimMode || (isPhoneFull && !phoneHasSecret),
+    disabled: isSimMode || (isPhoneFull && !phoneHasSecret) || isAnyHelper,
   })
   // The server showed this page the office read-only: no office token, or a
   // stale one (src/officeToken.ts). The cards and the chat stop offering
@@ -1329,6 +1330,7 @@ const App: React.FC = () => {
   // ---------------------------------------------------------------------------
 
   useEffect(() => {
+    if (isHelperMode || isFitHelper) return
     let rafId: number
     let lastTime = performance.now()
 
@@ -1356,13 +1358,16 @@ const App: React.FC = () => {
   // ---------------------------------------------------------------------------
 
   useEffect(() => {
+    if (isHelperMode || isFitHelper) return
     // Percentage-based target positions for each event type (matching room layout)
     const EVENT_TARGETS: Record<string, { x: number; y: number }> = {
-      'fire-drill': { x: 67.5, y: 48.9 },
-      'pizza':      { x: 67.5, y: 48.9 },
-      'standup':    { x: 28.9, y: 66.0 },
-      'birthday':   { x: 73.5, y: 56.7 },
-      'printer-jam': { x: 83.8, y: 63 },
+      'fire-drill':     { x: 67.5, y: 48.9 },
+      'pizza':          { x: 67.5, y: 48.9 },
+      'standup':        { x: 28.9, y: 66.0 },
+      'birthday':       { x: 73.5, y: 56.7 },
+      'pretzel-day':    { x: 73.5, y: 56.7 },
+      'printer-jam':    { x: 83.8, y: 63 },
+      'printer-jam-dm': { x: 83.8, y: 63 },
     }
 
     const bossCfg = AGENT_CONFIGS[BOSS_ROLE] ?? AGENT_CONFIGS['default']
@@ -1421,8 +1426,9 @@ const App: React.FC = () => {
         const target = EVENT_TARGETS[event.id] ?? { x: 83.8, y: 63 }
         const chosen = pickSingleEventAgent(agentsRef.current, officeEnv())
         if (chosen) {
+          const isPrinterJam = event.id === 'printer-jam' || event.id === 'printer-jam-dm'
           // Printer jam: break the printer when agent walks over
-          if (event.id === 'printer-jam') {
+          if (isPrinterJam) {
             setFurnitureStates(prev => ({ ...prev, 'printer-1': 'broken' }))
           }
 
@@ -1431,7 +1437,7 @@ const App: React.FC = () => {
           updateAgents(prev => prev.map(a => moved.find(m => m.id === a.id) ?? a))
           // Return after duration, fix the printer
           schedule(() => {
-            if (event.id === 'printer-jam') {
+            if (isPrinterJam) {
               setFurnitureStates(prev => ({ ...prev, 'printer-1': 'working' }))
             }
             updateAgents(prev => returnAgentsFromEvent(prev, movedIds, officeEnv()))
@@ -1468,6 +1474,7 @@ const App: React.FC = () => {
   // the first click or key (autoplay rules), while sound and Ambience are on
   // and the tab is visible — and follows mute and volume itself
   useEffect(() => {
+    if (isHelperMode || isFitHelper) return
     const detach = sfx.attachAmbience()
     sfx.playAmbientHum()
     return () => { detach(); sfx.stopAmbient() }
@@ -1752,7 +1759,7 @@ const App: React.FC = () => {
       <PhoneOffice
         connected={connected}
         hasSecret={phoneHasSecret}
-        title={`${titlePrefix}${variant === 'incident' ? 'PROD IS DOWN' : 'AGENT OFFICE'}`}
+        title={`${titlePrefix}${variant === 'incident' ? tr('ui.titleBar.incident') : 'ANTIGRAVITY — AGENT OFFICE'}`}
         scene={scene}
         sessions={<SessionStrip sessions={sessions} agents={agents} />}
         permissions={<PermissionCards cards={permissionCards} dispatch={dispatchPermissions} readOnly={readOnly} explainRemember />}
@@ -1765,11 +1772,13 @@ const App: React.FC = () => {
             onToggleMute={handleToggleMute}
             onVolumeChange={handleVolumeChange}
             onSendMessage={handleSendMessage}
+            onLocalSystemMessage={text => addMsg('system', 'default', '#8b8d91', text, true)}
             dayPhase={effectivePhase}
             typingUser={chatTypingUser}
             lastSeenId={lastSeenId}
             onReaction={handleReaction}
             readOnly={readOnly}
+            simMode={false}
           />
         }
         meters={<Meters onNotice={text => addMsg('system', 'default', '#8b8d91', text, true)} />}
@@ -1789,7 +1798,7 @@ const App: React.FC = () => {
             simMode={false}
           />
         }
-        inspector={<AgentCard agentId={inspectedId} agent={agents.find(a => a.id === inspectedId)} sessions={sessions} onClose={() => setInspectedId(null)} />}
+        inspector={<AgentCard agentId={inspectedId} agent={agents.find(a => a.id === inspectedId)} sessions={sessions} simMode={false} onClose={() => setInspectedId(null)} />}
       />
     )
   }
@@ -1861,7 +1870,7 @@ const App: React.FC = () => {
         )}
       </div>
 
-      <AgentCard agentId={inspectedId} agent={agents.find(a => a.id === inspectedId)} sessions={sessions} onClose={() => setInspectedId(null)} />
+      <AgentCard agentId={inspectedId} agent={agents.find(a => a.id === inspectedId)} sessions={sessions} simMode={isSimMode} onClose={() => setInspectedId(null)} />
       <div className="chat-column">
       {!isSimMode && <PermissionCards cards={permissionCards} dispatch={dispatchPermissions} readOnly={readOnly} />}
       <Meters onNotice={text => addMsg('system', 'default', '#8b8d91', text, true)} />
@@ -1872,12 +1881,14 @@ const App: React.FC = () => {
         onToggleMute={handleToggleMute}
         onVolumeChange={handleVolumeChange}
         onSendMessage={handleSendMessage}
+        onLocalSystemMessage={text => addMsg('system', 'default', '#8b8d91', text, true)}
         autoTypeText={autoTypeText}
         dayPhase={effectivePhase}
         typingUser={chatTypingUser}
         lastSeenId={lastSeenId}
         onReaction={handleReaction}
         readOnly={readOnly}
+        simMode={isSimMode}
         mentions={chatMentions}
       />
       </div>

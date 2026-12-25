@@ -251,7 +251,7 @@ function withSignalFailure(failures: IncidentFailure[], failure: IncidentFailure
   for (let i = failures.length - 1; i >= 0; i--) {
     const f = failures[i]
     if (failure.at - f.at > INCIDENT_CONFIG.signalPairMs) break
-    if (!f.label && f.tool === 'Bash' && f.sessionId === failure.sessionId && f.agentId === failure.agentId) {
+    if (!f.label && (f.tool === 'Bash' || f.tool === 'run_command') && f.sessionId === failure.sessionId && f.agentId === failure.agentId) {
       return [...failures.slice(0, i), ...failures.slice(i + 1), failure]
     }
   }
@@ -516,6 +516,8 @@ let tickTimer: ReturnType<typeof setInterval> | null = null
 let lastEndedAtMem: number | null = null
 
 let state: IncidentState = loadInitial()
+// Start the auto-exit ticker immediately when a previous incident was restored from localStorage
+syncTicker()
 
 function loadInitial(): IncidentState {
   const base = createIncidentState()
@@ -568,7 +570,6 @@ export function dispatchIncident(input: IncidentInput): IncidentTransition {
 
 export function getIncident(): IncidentState { return state }
 export function getVariant(): VariantName { return state.variant }
-export function isIncident(): boolean { return state.variant === 'incident' }
 
 /** `?variant=incident` — pin the variant on for screenshots (auto-exit off). */
 export function pinIncidentFromUrl() {

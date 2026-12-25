@@ -82,6 +82,10 @@ interface SlackChatProps {
   lastSeenId?: number | null
   /** The page has no office token: the "Answer here" toggle is hidden (the server would refuse it) */
   readOnly?: boolean
+  /** ?sim / ?video: no live server */
+  simMode?: boolean
+  /** Client-only system message (never POSTed to /chat or seen by the AI watcher) */
+  onLocalSystemMessage?: (text: string) => void
   /**
    * Session names `@<name> <prompt>` queues a prompt for (server/prompt-queue.js),
    * offered as the input starts with `@`; absent where the server would refuse one
@@ -100,7 +104,7 @@ export function mentionHints(input: string, mentions: string[] | undefined): str
   return mentions.filter(name => name.startsWith(prefix)).slice(0, MAX_MENTION_HINTS)
 }
 
-const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggleMute, onVolumeChange, onSendMessage, onReaction, autoTypeText, dayPhase, typingUser, lastSeenId, readOnly = false, mentions }) => {
+const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggleMute, onVolumeChange, onSendMessage, onReaction, autoTypeText, dayPhase, typingUser, lastSeenId, readOnly = false, simMode = false, onLocalSystemMessage, mentions }) => {
   const theme = useTheme()
   const tr = useT()
   useSeasonArt() // Why: re-render when a seasonal room or avatar file turns out to exist
@@ -145,7 +149,7 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
   // prompt-logging level (shown only), whether permission dialogs may be
   // answered here (UI token), the OS notification on a permission wait and
   // the AI chat monitor's pause.
-  const { logPrompts, answerPermissions: answerHere, notifyPermissions: notifyHere, aiPaused } = useServerSettings()
+  const { logPrompts, answerPermissions: answerHere, notifyPermissions: notifyHere, aiPaused } = useServerSettings(simMode)
   const cronPaused = aiPaused === true
 
   const toggleAnswerHere = useCallback(() => {
@@ -160,8 +164,9 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
   }, [notifyHere])
 
   const toggleCron = useCallback(() => {
+    if (readOnly || simMode) return
     void setAiPaused(!cronPaused)
-  }, [cronPaused])
+  }, [cronPaused, readOnly, simMode])
 
   // Auto-type effect for video mode
   useEffect(() => {
@@ -171,6 +176,7 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
     }
     setInputText('')
     let i = 0
+    let sendTimer: ReturnType<typeof setTimeout> | null = null
     const interval = setInterval(() => {
       i++
       if (i <= autoTypeText.length) {
@@ -178,13 +184,16 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
       } else {
         clearInterval(interval)
         // Auto-send after typing finishes
-        setTimeout(() => {
+        sendTimer = setTimeout(() => {
           onSendRef.current?.(autoTypeText)
           setInputText('')
         }, 400)
       }
     }, 50 + Math.random() * 30) // slightly random typing speed
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      if (sendTimer) clearTimeout(sendTimer)
+    }
   }, [autoTypeText])
 
   useEffect(() => {
@@ -204,16 +213,18 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
         <div className="slack-header-right">
           <div className="slack-online-dot" />
           <span className="slack-online-count">{onlineCount}</span>
-          <div
-            className={`slack-cron-toggle ${cronPaused ? 'paused' : 'active'}`}
-            onClick={toggleCron}
-            title={cronPaused ? tr('ui.chat.aiPausedTitle') : tr('ui.chat.aiActiveTitle')}
-          >
-            <div className="slack-cron-track">
-              <div className="slack-cron-thumb" />
+          {!readOnly && !simMode && (
+            <div
+              className={`slack-cron-toggle ${cronPaused ? 'paused' : 'active'}`}
+              onClick={toggleCron}
+              title={cronPaused ? tr('ui.chat.aiPausedTitle') : tr('ui.chat.aiActiveTitle')}
+            >
+              <div className="slack-cron-track">
+                <div className="slack-cron-thumb" />
+              </div>
+              <span className="slack-cron-label">{cronPaused ? tr('ui.chat.aiOff') : tr('ui.chat.aiOn')}</span>
             </div>
-            <span className="slack-cron-label">{cronPaused ? tr('ui.chat.aiOff') : tr('ui.chat.aiOn')}</span>
-          </div>
+          )}
           <button className="slack-mute-btn" onClick={onToggleMute}>
             {muted ? '🔇' : volume < 0.4 ? '🔈' : '🔊'}
           </button>
@@ -401,7 +412,9 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
                 if (trimmed === '/the-office' || trimmed === '/theoffice') {
                   toggleTheme()
                   const nowOn = getTheme() === 'office'
-                  onSendMessage?.(nowOn ? tr('ui.chat.themeOn') : tr('ui.chat.themeOff'))
+                  const line = nowOn ? tr('ui.chat.themeOn') : tr('ui.chat.themeOff')
+                  if (onLocalSystemMessage) onLocalSystemMessage(line)
+                  else onSendMessage?.(line)
                 } else {
                   onSendMessage?.(trimmed)
                 }

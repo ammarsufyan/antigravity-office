@@ -213,7 +213,7 @@ describe('the tray menu with an update', () => {
 
   it('main.cjs opens only a URL that passes releasePageUrl, and checks only when packaged', () => {
     const main = readFileSync(join(__dirname, '..', 'electron/main.cjs'), 'utf8')
-    expect(main).toMatch(/const url = availableUpdate && releasePageUrl\(availableUpdate\.url\)\s*\n\s*if \(url\) shell\.openExternal\(url\)/)
+    expect(main).toMatch(/const url = availableUpdate && releasePageUrl\(availableUpdate\.url\)\s*\n\s*if \(url\) openExternalSafe\(url\)/)
     expect(main).toMatch(/!app\.isPackaged/)
     expect(main).toContain('update: availableUpdate')
   })

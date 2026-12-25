@@ -54,9 +54,9 @@
         "readOnly": "只读页面：没有办公室令牌，服务器会拒绝修改。请打开 npm run open 给出的链接来更改这些设置。",
         "waiting": "办公室服务器还没有响应。",
         "answer": "在这里处理权限请求",
-        "answerTitle": "Claude 等待时，可以在办公室里的卡片上回应权限对话框",
+        "answerTitle": "Antigravity 等待时，可以在办公室里的卡片上回应权限对话框",
         "notify": "等待权限时通知",
-        "notifyTitle": "Claude 开始等待权限时发送桌面通知",
+        "notifyTitle": "Antigravity 开始等待权限时发送桌面通知",
         "logging": "提示词记录",
         "logOff": "关",
         "logSummary": "摘要",
@@ -66,7 +66,7 @@
         "hintFull": "提示词和回复，最多 2000 个字符。",
         "rowsStay": "chat.db 里已有的记录会一直保留，直到执行",
         "ai": "AI 聊天监控",
-        "aiTitle": "让 Claude 在 #office-general 里回复的聊天监听器",
+        "aiTitle": "让 Antigravity 在 #office-general 里回复的聊天监听器",
         "bossSprite": "老板形象：",
         "bossSpriteIn": "位于",
         "bossSpriteWhen": "（服务器启动时读取）。",
@@ -102,35 +102,35 @@
         "model": "模型 {model}",
         "effort": " · effort {effort}",
         "over200k": " · 超过 200k",
-        "claudeCode": " · Claude Code {version}",
+        "claudeCode": " · Antigravity {version}",
         "costLine": "{amount} · {duration} · 会话 {id}",
-        "rateHead": "速率限制（claude.ai 订阅）",
+        "rateHead": "速率限制（订阅）",
         "rate5h": "5 小时窗口已用 {percent}%",
         "rate7d": "7 天窗口已用 {percent}%",
         "resets": " · {time} 重置",
         "spendLimit": "消费上限已用 {percent}%"
       },
-      "clutter": "🗂️ Claude 的桌子越来越乱了 — {session} 的上下文已到 {percent}%",
-      "clutterEstimated": "🗂️ Claude 的桌子越来越乱了 — {session} 的上下文已到 {percent}%（估算）",
+      "clutter": "🗂️ Antigravity 的桌子越来越乱了 — {session} 的上下文已到 {percent}%",
+      "clutterEstimated": "🗂️ Antigravity 的桌子越来越乱了 — {session} 的上下文已到 {percent}%（估算）",
       "unnamedModel": "一个未命名的模型",
       "window": {
         "oneM": "窗口 {size} token：该会话运行的是 {model} 的 [1m] 版本",
         "unknown": "假定窗口为 {size} token：{model} 不在办公室的模型表里，所以读数是近似值",
         "overflow": "假定窗口为 {size} token：已用超过 200,000，所以 {model} 一定在跑 1M 版本（近似值）",
-        "table": "{model} 的窗口为 {size} token（来自 Claude Code 的模型表）"
+        "table": "{model} 的窗口为 {size} token（模型表）"
       },
       "estimate": {
         "estSuffix": " · 估算",
         "compacted": "已压缩：窗口刚被清空，记录里的下一条回复会重新填满仪表",
-        "fromTranscript": "根据会话记录（最后一条回复的用量）估算，因为这个会话没有注册状态栏",
+        "fromTranscript": "根据会话记录（最后一条回复的用量）估算",
         "needsBoth": "工资和电费需要状态栏：{command}"
       },
       "needs": {
-        "payrollHead": "工资需要状态栏 — Claude Code 只把费用报告给它的 statusLine 命令",
-        "electricityHead": "电费需要状态栏 — Claude Code 只把每分钟 token 数报告给它的 statusLine 命令",
-        "none_one": "这个会话没有注册状态栏（插件安装或 claude -p）；内存根据会话记录估算",
-        "none_other": "这 {count} 个会话没有注册状态栏（插件安装或 claude -p）；内存根据会话记录估算",
-        "register": "注册方法：{command}（在 Claude-Office 的代码目录里运行）"
+        "payrollHead": "工资需要状态更新 — 被动 hooks 不会上报费用",
+        "electricityHead": "电费需要状态更新 — 被动 hooks 不会上报每分钟 token 数",
+        "none_one": "内存根据 Antigravity 会话记录估算",
+        "none_other": "内存根据这 {count} 个 Antigravity 会话记录估算",
+        "register": "配置 hooks：{command}（在 Antigravity-Office 的代码目录里运行）"
       }
     },
     "rooms": {
@@ -243,8 +243,8 @@
         "start": "在代码目录里启动：{command}（或 {alt}）",
         "hooksSeen_one": "Hooks：服务器启动以来共 {count} 个事件，最近一次 {ago}",
         "hooksSeen_other": "Hooks：服务器启动以来共 {count} 个事件，最近一次 {ago}",
-        "hooksWaiting": "Hooks：暂无 — Claude Code 调用工具时才会触发",
-        "hooksMissing": "Hooks：{span}内没有任何事件。如果 Claude Code 正在调用工具却什么都没出现，说明 hooks 没装：{command}",
+        "hooksWaiting": "Hooks：暂无 — Antigravity 调用工具时才会触发",
+        "hooksMissing": "Hooks：{span}内没有任何事件。如果 Antigravity 正在调用工具却什么都没出现，说明 hooks 没装：{command}",
         "counts": "会话：{sessions} · 代理：{agents} · 客户端：{clients}",
         "notHooked_one": "未接入：{names} — 运行 {command} 就能看到它在做什么",
         "notHooked_other": "未接入：{names} — 运行 {command} 就能看到它们在做什么",
@@ -272,9 +272,9 @@
       "hoursMinutes": "{hours} 小时 {minutes} 分钟"
     },
     "sessions": {
-      "notHookedHint": "未接入 — 运行 `npm run install-hooks`（或 /plugin install agent-office）就能看到它在做什么",
+      "notHookedHint": "未接入 — 运行 `npm run install-antigravity` 就能看到它在做什么",
       "notHooked": "未接入",
-      "ariaLabel": "Claude Code 会话",
+      "ariaLabel": "Antigravity 会话",
       "workers_one": "{count} 个员工",
       "workers_other": "{count} 个员工",
       "tip": {
@@ -283,8 +283,8 @@
         "cwd": "cwd：{cwd}",
         "model": "模型：{model}",
         "started": "启动方式：{source}",
-        "registry": "claude：{status}（注册表）",
-        "claude": "claude：{state}",
+        "registry": "代理：{status}（注册表）",
+        "claude": "代理：{state}",
         "pid": "pid {pid}",
         "workers": "员工：{count}（{working} 个在工作）",
         "ended": "已结束",
@@ -473,11 +473,11 @@
       "on": "开",
       "off": "关",
       "answerHere": "在这里处理：{state}",
-      "answerOnTitle": "可以在办公室里处理权限对话框（Claude 等待时会出现一张卡片）— 点击关闭",
+      "answerOnTitle": "可以在办公室里处理权限对话框（Antigravity 等待时会出现一张卡片）— 点击关闭",
       "answerOffTitle": "权限对话框只能在终端里处理 — 点击让办公室来处理",
       "notify": "通知：{state}",
-      "notifyOnTitle": "Claude 开始等待权限时发送桌面通知（只含项目和工具）— 点击关闭",
-      "notifyOffTitle": "Claude 等待权限时不发送桌面通知 — 点击开启",
+      "notifyOnTitle": "Antigravity 开始等待权限时发送桌面通知（只含项目和工具）— 点击关闭",
+      "notifyOffTitle": "Antigravity 等待权限时不发送桌面通知 — 点击开启",
       "removeReaction": "点击移除",
       "seen": "已读",
       "seenAlt": "已读",
@@ -511,7 +511,7 @@
       },
       "offline": "未连接。办公室可能已停止，或者这个链接已被替换：",
       "offlineAfter": "会打印当前的链接。",
-      "metersEmpty": "还没有会话上报数据。Claude Code 开始工作后，工资、电费和内存会显示在这里。",
+      "metersEmpty": "还没有会话上报数据。Antigravity 开始工作后，工资、电费和内存会显示在这里。",
       "tabsAria": "办公室面板"
     },
     "viewer": {
@@ -570,7 +570,7 @@
       "ariaNamed": "{name} — 检查器",
       "close": "关闭",
       "closeTitle": "关闭（Esc）",
-      "roleMain": "会话 claude",
+      "roleMain": "会话代理",
       "tookTitle": "花了多长时间",
       "forTitle": "已经干了多久",
       "took": "用时 {elapsed}",
@@ -578,7 +578,7 @@
       "isBoss": "那就是你。",
       "task": "任务",
       "noTask": "没有任务文本",
-      "notHooked": "未接入：只从 Claude Code 的会话注册表得知，所以还没有回合可显示",
+      "notHooked": "未接入：该会话尚未收到 hook 事件",
       "lastPrompt": "最近的提示词",
       "lastReply": "最近的回复",
       "promptsHidden": "已隐藏：提示词记录已关闭",
@@ -630,14 +630,14 @@
       "sendingDeny": "正在发送拒绝…",
       "rememberNote": "允许并记住：{what}",
       "title": {
-        "use": "Claude 想使用 {tool}",
-        "run": "Claude 想运行 {what}",
-        "write": "Claude 想写入 {what}",
-        "edit": "Claude 想编辑 {what}",
-        "read": "Claude 想读取 {what}",
-        "fetch": "Claude 想获取 {what}",
-        "search": "Claude 想搜索 {what}",
-        "findFiles": "Claude 想查找文件 {what}"
+        "use": "Antigravity 想使用 {tool}",
+        "run": "Antigravity 想运行 {what}",
+        "write": "Antigravity 想写入 {what}",
+        "edit": "Antigravity 想编辑 {what}",
+        "read": "Antigravity 想读取 {what}",
+        "fetch": "Antigravity 想获取 {what}",
+        "search": "Antigravity 想搜索 {what}",
+        "findFiles": "Antigravity 想查找文件 {what}"
       },
       "remember": {
         "nothing": "没有可记住的",
@@ -1118,68 +1118,6 @@
             "飞鸽传书时间"
           ]
         }
-      },
-      "drama": {
-        "coffeeMeet": {
-          "lines": [
-            "你看到那个新 PR 了吗？",
-            "那个 2000 行的？看到了...",
-            "还没有测试",
-            "💀"
-          ]
-        },
-        "whoPushed": {
-          "lines": [
-            "谁直接推到 main 了？",
-            "不是我",
-            "git blame 可不是这么说的",
-            "..."
-          ]
-        },
-        "tabsVsSpaces": {
-          "lines": [
-            "Tab 还是空格？",
-            "当然是空格",
-            "已拉黑并举报"
-          ]
-        },
-        "meeting": {
-          "lines": [
-            "这个会发条 Slack 消息就够了",
-            "这条 Slack 消息不发也够了"
-          ]
-        },
-        "framework": {
-          "lines": [
-            "我们应该用 Rust 重写",
-            "你每周都这么说",
-            "而且我每周都是对的"
-          ]
-        },
-        "legacy": {
-          "lines": [
-            "发现一个 2019 年的 TODO",
-            "写的什么",
-            "“以后再修”",
-            "以后就是现在",
-            "不。以后就是以后。"
-          ]
-        },
-        "ai": {
-          "lines": [
-            "今天 AI 写的代码比我还好",
-            "说实话门槛也不高",
-            "扎心但没毛病"
-          ]
-        },
-        "standupExcuse": {
-          "lines": [
-            "你昨天做了什么？",
-            "排查了一个复杂问题",
-            "你是说你谷歌了 6 个小时",
-            "我更喜欢叫它“调研”"
-          ]
-        }
       }
     }
   },
@@ -1210,7 +1148,7 @@
       "dropped_other": "🗑️ 给 {name} 排队的 {count} 条提示词已丢弃：{why}",
       "sessionEnded": "会话已结束",
       "ambiguous": "🤔 {mention} 匹配到 {count} 个会话：{names}。请改用会话 id。",
-      "notTrusted": "🔒 只有这台 Mac 上的办公室页面才能给 {name} 排队提示词（手机、经过代理的页面或没有办公室链接的页面都不行）",
+      "notTrusted": "🔒 只有这台电脑上的办公室页面才能给 {name} 排队提示词（手机、经过代理的页面或没有办公室链接的页面都不行）",
       "noHooks": "🔌 {name} 没有办公室 hooks，没人能送达这条提示词：运行 {command} 并重启那个会话",
       "tooLong": "它有 {length} 个字符，上限是 {limit}",
       "full": "已经有 {count} 条提示词在等它了",
@@ -1252,7 +1190,7 @@
       "signOff": "干得好，团队。"
     },
     "notify": {
-      "title": "Claude 需要你",
+      "title": "Antigravity 需要你",
       "message": "{project} · {tool} {phrase}",
       "bash": "想运行一条命令",
       "write": "想写入一个文件",

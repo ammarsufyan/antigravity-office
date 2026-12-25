@@ -340,7 +340,7 @@ export function mountTasks(app, {
 
   /** fs.watch on one board's directory; retried from the poll while the directory does not exist yet. */
   function attachWatcher(key, entry) {
-    if (entry.watcher) return
+    if (entry.watcher || entry.external || !entry.dir) return
     try {
       const w = watch(entry.dir, { persistent: false }, () => schedule(key))
       w.on('error', () => {
